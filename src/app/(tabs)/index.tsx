@@ -16,10 +16,26 @@ import { useData } from '@/lib/useData';
 
 // The door animation plays once per session; later visits go straight inside.
 const SESSION_KEY = 'iwc.vaultOpened';
-let openedThisSession = Platform.OS === 'web' && typeof sessionStorage !== 'undefined' && sessionStorage.getItem(SESSION_KEY) === '1';
+// sessionStorage can be missing or throw (private modes, sandboxed frames), so every access is guarded.
+function session(): Storage | null {
+  try {
+    return Platform.OS === 'web' && typeof sessionStorage !== 'undefined' ? sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+let openedThisSession = (() => {
+  try {
+    return session()?.getItem(SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
 function markOpened() {
   openedThisSession = true;
-  if (Platform.OS === 'web' && typeof sessionStorage !== 'undefined') sessionStorage.setItem(SESSION_KEY, '1');
+  try {
+    session()?.setItem(SESSION_KEY, '1');
+  } catch {}
 }
 
 export default function Vault() {
