@@ -18,10 +18,10 @@ export default function Demand() {
       {data?.map((d, i) => (
         <Card key={i}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.ink, flexShrink: 1 }}>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.text, flexShrink: 1 }}>
               {[d.brand, d.model].filter(Boolean).join(' ')}{d.reference ? ` · ${d.reference}` : ''}
             </Text>
-            <Text style={{ fontFamily: fonts.sans, fontWeight: '700', color: colors.navy }}>{d.members} member{d.members === 1 ? '' : 's'}</Text>
+            <Text style={{ fontFamily: fonts.sans, fontWeight: '700', color: colors.text }}>{d.members} member{d.members === 1 ? '' : 's'}</Text>
           </Row>
         </Card>
       ))}

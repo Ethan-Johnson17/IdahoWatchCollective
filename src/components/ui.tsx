@@ -53,9 +53,9 @@ export function Button({ title, onPress, kind = 'primary', disabled, busy, style
   );
 }
 const buttonKinds = {
-  primary: { bg: colors.navy, fg: colors.cream, border: colors.navy },
-  secondary: { bg: 'transparent', fg: colors.navy, border: colors.navy },
-  quiet: { bg: 'transparent', fg: colors.navy, border: 'transparent' },
+  primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
+  secondary: { bg: 'transparent', fg: colors.text, border: colors.text },
+  quiet: { bg: 'transparent', fg: colors.text, border: 'transparent' },
   danger: { bg: 'transparent', fg: colors.red, border: colors.red },
 };
 
@@ -100,7 +100,7 @@ export function Chips<T extends string>({ options, value, onChange, label }: {
               accessibilityState={{ checked: on }}
               onPress={() => onChange(o.value)}
               style={[styles.chip, on && styles.chipOn]}>
-              <Text style={[styles.chipText, on && { color: colors.cream }]}>{o.label}</Text>
+              <Text style={[styles.chipText, on && { color: colors.onPrimary }]}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -121,7 +121,7 @@ export function YesNo({ label, value, onChange }: { label: string; value: boolea
 }
 
 export function Loading() {
-  return <View style={styles.center}><ActivityIndicator color={colors.navy} /></View>;
+  return <View style={styles.center}><ActivityIndicator color={colors.text} /></View>;
 }
 
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
@@ -173,27 +173,27 @@ export function notify(title: string, message = '') {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.cream },
+  screen: { flex: 1, backgroundColor: colors.bg },
   scroll: { flexGrow: 1 },
   inner: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: space(5), paddingBottom: space(12) },
-  h1: { fontFamily: fonts.serif, fontSize: 30, color: colors.ink, marginBottom: space(2) },
-  h2: { fontFamily: fonts.serif, fontSize: 21, color: colors.ink, marginBottom: space(1) },
-  body: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 23, color: colors.ink },
-  label: { fontFamily: fonts.sans, fontSize: 13, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', color: colors.muted, marginBottom: space(1.5) },
+  h1: { fontFamily: fonts.serif, fontSize: 30, color: colors.text, marginBottom: space(2) },
+  h2: { fontFamily: fonts.serif, fontSize: 21, color: colors.text, marginBottom: space(1) },
+  body: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 23, color: colors.text },
+  label: { fontFamily: fonts.sans, fontSize: 13, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', color: colors.label, marginBottom: space(1.5) },
   button: { borderWidth: 1.5, borderRadius: 999, paddingVertical: space(3), paddingHorizontal: space(5), alignItems: 'center', justifyContent: 'center', minHeight: 48 },
   buttonSmall: { paddingVertical: space(1.5), paddingHorizontal: space(3.5), minHeight: 36 },
   buttonText: { fontFamily: fonts.sans, fontSize: 16, fontWeight: '600' },
-  card: { backgroundColor: colors.paper, borderRadius: 14, padding: space(4), borderWidth: 1, borderColor: colors.line, marginBottom: space(3) },
+  card: { backgroundColor: colors.surface, borderRadius: 14, padding: space(4), borderWidth: 1, borderColor: colors.line, marginBottom: space(3) },
   input: {
-    fontFamily: fonts.sans, fontSize: 16, color: colors.ink, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line,
+    fontFamily: fonts.sans, fontSize: 16, color: colors.text, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
     borderRadius: 10, paddingHorizontal: space(3), paddingVertical: space(3), minHeight: 48,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
-  chip: { borderWidth: 1.5, borderColor: colors.navy, borderRadius: 999, paddingVertical: space(2), paddingHorizontal: space(3.5), minHeight: 40, justifyContent: 'center' },
-  chipOn: { backgroundColor: colors.navy },
-  chipText: { fontFamily: fonts.sans, fontSize: 15, color: colors.navy, fontWeight: '500' },
+  chip: { borderWidth: 1.5, borderColor: colors.slate, borderRadius: 999, paddingVertical: space(2), paddingHorizontal: space(3.5), minHeight: 40, justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { fontFamily: fonts.sans, fontSize: 15, color: colors.text, fontWeight: '500' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(10) },
-  error: { backgroundColor: '#fbeceb', borderRadius: 10, padding: space(3), marginVertical: space(3) },
+  error: { backgroundColor: '#3a2424', borderRadius: 10, padding: space(3), marginVertical: space(3) },
   empty: { alignItems: 'center', paddingVertical: space(12), paddingHorizontal: space(4) },
   pill: { borderWidth: 1, borderRadius: 999, paddingHorizontal: space(2.5), paddingVertical: 2, alignSelf: 'flex-start' },
   pillText: { fontFamily: fonts.sans, fontSize: 12, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase' },

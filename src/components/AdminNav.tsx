@@ -21,7 +21,7 @@ export function AdminNav() {
         const on = path === t.href;
         return (
           <Pressable key={t.href} onPress={() => router.replace(t.href)} style={[styles.tab, on && styles.on]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-            <Text style={[styles.text, on && { color: colors.cream }]}>{t.label}</Text>
+            <Text style={[styles.text, on && { color: colors.onPrimary }]}>{t.label}</Text>
           </Pressable>
         );
       })}
@@ -31,7 +31,7 @@ export function AdminNav() {
 
 const styles = StyleSheet.create({
   bar: { gap: space(2), paddingBottom: space(5) },
-  tab: { paddingVertical: space(2), paddingHorizontal: space(3.5), borderRadius: 99, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper },
-  on: { backgroundColor: colors.navy, borderColor: colors.navy },
-  text: { fontFamily: fonts.sans, fontSize: 14, color: colors.ink, fontWeight: '500' },
+  tab: { paddingVertical: space(2), paddingHorizontal: space(3.5), borderRadius: 99, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  on: { backgroundColor: colors.primary, borderColor: colors.primary },
+  text: { fontFamily: fonts.sans, fontSize: 14, color: colors.text, fontWeight: '500' },
 });

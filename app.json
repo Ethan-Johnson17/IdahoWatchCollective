@@ -6,14 +6,14 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "idahowatchcollective",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.simmonsfinejewelry.collective"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#14234a",
+        "backgroundColor": "#1c1c1c",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -27,8 +27,8 @@
       "favicon": "./assets/images/favicon.png",
       "name": "Idaho Watch Collective",
       "shortName": "Collective",
-      "themeColor": "#14234a",
-      "backgroundColor": "#0b1530"
+      "themeColor": "#1c1c1c",
+      "backgroundColor": "#1c1c1c"
     },
     "plugins": [
       "expo-router",
@@ -37,7 +37,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#0b1530"
+          "backgroundColor": "#1c1c1c"
         }
       ],
       [
@@ -50,6 +50,7 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "backgroundColor": "#1c1c1c"
   }
 }

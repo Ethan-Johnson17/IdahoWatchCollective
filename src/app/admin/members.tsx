@@ -50,7 +50,7 @@ export default function Members() {
       {data?.map((m) => (
         <Card key={m.id}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.ink }}>{m.name || m.email}</Text>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.text }}>{m.name || m.email}</Text>
             <Row>
               {m.role !== 'member' ? <StatusPill text={m.role} /> : null}
               {m.deactivated_at ? <StatusPill text="Deactivated" tone="bad" /> : !m.joined_at ? <StatusPill text="Invited" tone="warn" /> : null}

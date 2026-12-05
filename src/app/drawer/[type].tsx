@@ -28,7 +28,7 @@ export default function Drawer() {
       ) : null}
       {docs.map((d) => (
         <Card key={d.id} onPress={() => (d.url ? WebBrowser.openBrowserAsync(d.url) : router.push(`/watch/${d.watch.id}`))}>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.ink }}>{watchName(d.watch)}</Text>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.text }}>{watchName(d.watch)}</Text>
           <Body muted style={{ fontSize: 14 }}>
             {d.title || label}{d.warranty_expires_on ? ` · Warranty until ${day(d.warranty_expires_on)}` : ''}
           </Body>
@@ -36,7 +36,7 @@ export default function Drawer() {
       ))}
       {service.map((s) => (
         <Card key={s.id} onPress={() => router.push(`/watch/${s.watch.id}`)}>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.ink }}>{watchName(s.watch)}</Text>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.text }}>{watchName(s.watch)}</Text>
           <Body muted style={{ fontSize: 14 }}>{s.type[0].toUpperCase() + s.type.slice(1)} · {day(s.service_date)}{s.done_by_simmons ? ' · Simmons' : ''}</Body>
         </Card>
       ))}

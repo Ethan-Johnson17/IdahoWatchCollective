@@ -29,7 +29,7 @@ export default function Wishlist() {
       {data?.map((i) => (
         <Card key={i.id}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.ink, flexShrink: 1 }}>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.text, flexShrink: 1 }}>
               {[i.brand, i.model].filter(Boolean).join(' ')}{i.reference ? ` · ${i.reference}` : ''}
             </Text>
             <Button small kind="quiet" title="Remove" onPress={() => removeWishlistItem(i.id).then(reload)} />

@@ -62,4 +62,4 @@ export default function MyRequests() {
   );
 }
 
-const styles = { title: { fontFamily: fonts.serif, fontSize: 17, color: colors.ink, flexShrink: 1 } };
+const styles = { title: { fontFamily: fonts.serif, fontSize: 17, color: colors.text, flexShrink: 1 } };

@@ -48,7 +48,7 @@ function ReservationCard({ r, onDone }: { r: Reservation; onDone: () => void }) 
   return (
     <Card>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, flexShrink: 1 }}>{r.product_name}</Text>
+        <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.text, flexShrink: 1 }}>{r.product_name}</Text>
         <StatusPill {...statusText[r.status]} />
       </Row>
       <Body muted style={{ fontSize: 14 }}>{r.member?.name || r.member?.email} · Product #{r.wc_product_id}</Body>

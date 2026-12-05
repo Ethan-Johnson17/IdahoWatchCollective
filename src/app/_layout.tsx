@@ -13,7 +13,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Gate />
     </AuthProvider>
   );
@@ -22,7 +22,7 @@ export default function RootLayout() {
 function Gate() {
   const { loading, member } = useAuth();
   if (loading) {
-    return <View style={{ flex: 1, backgroundColor: colors.cream }}><Loading /></View>;
+    return <View style={{ flex: 1, backgroundColor: colors.bg }}><Loading /></View>;
   }
   const signedIn = !!member && !member.deactivated_at;
   const staff = signedIn && atLeast(member.role, 'staff');
@@ -30,11 +30,11 @@ function Gate() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.cream },
-        headerTintColor: colors.navy,
-        headerTitleStyle: { fontFamily: fonts.serif, color: colors.ink },
+        headerStyle: { backgroundColor: colors.bg },
+        headerTintColor: colors.text,
+        headerTitleStyle: { fontFamily: fonts.serif, color: colors.text },
         headerShadowVisible: false,
-        contentStyle: { backgroundColor: colors.cream },
+        contentStyle: { backgroundColor: colors.bg },
       }}>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />

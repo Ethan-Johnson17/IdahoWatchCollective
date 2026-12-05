@@ -51,7 +51,7 @@ export function WinderCell({ watch, size, index, active, reduceMotion, onPress }
       accessibilityLabel={watch ? `Open ${label}` : 'Add a watch'}
       style={({ pressed }) => [{ width: size, alignItems: 'center' }, pressed && { opacity: 0.85 }]}>
       <View style={[styles.box, { width: size, height: size, borderRadius: size * 0.08 }]}>
-        <LinearGradient colors={['#050a18', '#111c38']} style={[StyleSheet.absoluteFill, { borderRadius: size * 0.08 }]} />
+        <LinearGradient colors={['#111112', '#202023']} style={[StyleSheet.absoluteFill, { borderRadius: size * 0.08 }]} />
         <View style={[styles.cushion, { width: size * 0.78, height: size * 0.78, borderRadius: size * 0.2 }]}>
           <LinearGradient
             colors={['#2a2f3a', '#16191f']}
@@ -85,11 +85,11 @@ export function WinderCell({ watch, size, index, active, reduceMotion, onPress }
 
 const styles = StyleSheet.create({
   box: {
-    alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#3a4f86',
+    alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#3a3a40',
     shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 6,
   },
   cushion: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#3a3f4b' },
   empty: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.steelDark, alignItems: 'center', justifyContent: 'center' },
   plus: { color: colors.steelDark, fontSize: 30, fontFamily: fonts.sans, marginTop: -2 },
-  label: { marginTop: 8, color: colors.cream, fontFamily: fonts.serif, fontSize: 14, textAlign: 'center', minHeight: 36 },
+  label: { marginTop: 8, color: colors.text, fontFamily: fonts.serif, fontSize: 14, textAlign: 'center', minHeight: 36 },
 });

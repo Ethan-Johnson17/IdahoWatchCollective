@@ -1,23 +1,44 @@
 import { Platform } from 'react-native';
 
-// Placeholder palette until Simmons sends brand colors and fonts.
+/** Idaho Watch Collective brand palette. */
+export const brand = {
+  softGray: '#e4e8ed',
+  sageGreen: '#8b9290',
+  slateGray: '#65656b',
+  navyBlue: '#28323d',
+  mahogany: '#5b3726',
+  matteBlack: '#1c1c1c',
+};
+
 export const colors = {
-  navyDeep: '#0b1530',
-  navy: '#14234a',
-  quilt: '#1a2d5c',
-  quiltLine: '#263d74',
-  steel: '#c7ccd4',
-  steelDark: '#8d95a3',
-  steelLight: '#eef1f5',
-  brass: '#b8975a',
-  cream: '#f7f3ea',
-  paper: '#ffffff',
-  ink: '#14213d',
-  muted: '#5f6b80',
-  line: '#e3ddd0',
-  amber: '#c98a14',
-  red: '#b3261e',
-  green: '#2e7d4f',
+  // Surfaces: matte black is the main background.
+  bg: brand.matteBlack,
+  surface: '#252527',
+  line: '#3a3a40',
+  // Text
+  text: brand.softGray,
+  muted: '#a3a7ac',
+  label: brand.sageGreen,
+  // Primary buttons and selected chips: soft gray with black text.
+  primary: brand.softGray,
+  onPrimary: brand.matteBlack,
+  // Feature panels: vault door, estimate card, event dates
+  navy: brand.navyBlue,
+  navyDeep: '#1f272f',
+  mahogany: brand.mahogany,
+  sage: brand.sageGreen,
+  slate: brand.slateGray,
+  // Vault lining
+  quilt: brand.matteBlack,
+  quiltLine: '#2c2c31',
+  // Brushed steel for the handle, bolts and winder rings
+  steel: '#c9cdd2',
+  steelLight: '#eef1f4',
+  steelDark: '#868b92',
+  // Status, tuned for a dark background
+  amber: '#e0a64a',
+  red: '#ec7468',
+  green: '#7cc497',
 };
 
 export const fonts = {

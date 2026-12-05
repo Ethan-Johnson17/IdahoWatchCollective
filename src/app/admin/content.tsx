@@ -21,7 +21,7 @@ export default function Content() {
       <Body muted style={{ marginBottom: space(4) }}>Releases, events, articles and swag are published on the website. Changes show in the app within a few minutes.</Body>
       {LINKS.map((l) => (
         <Card key={l.title} onPress={() => WebBrowser.openBrowserAsync(WP + l.path)}>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.ink }}>{l.title}</Text>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 17, color: colors.text }}>{l.title}</Text>
           <Body muted style={{ fontSize: 14 }}>{l.body}</Body>
         </Card>
       ))}

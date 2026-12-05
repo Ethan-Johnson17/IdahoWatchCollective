@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { colors, fonts } from '@/lib/theme';
 
 const native = Platform.OS !== 'web';
@@ -46,7 +46,7 @@ export function VaultDoor({ reduceMotion, onOpened }: { reduceMotion: boolean; o
   useEffect(() => () => anim.current?.stop(), []);
 
   const small = width < 600;
-  const emblem = small ? 132 : 168;
+  const emblem = small ? 160 : 210;
   const wheel = small ? 150 : 190;
   const boltCount = height > 700 ? 5 : 4;
 
@@ -71,7 +71,7 @@ export function VaultDoor({ reduceMotion, onOpened }: { reduceMotion: boolean; o
             },
           ]}>
           <LinearGradient
-            colors={['#21366b', colors.navy, '#0e1a3a']}
+            colors={['#36424f', colors.navy, '#1d252d']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFill}
@@ -113,28 +113,12 @@ export function VaultDoor({ reduceMotion, onOpened }: { reduceMotion: boolean; o
   );
 }
 
-/** Placeholder Collective emblem until the brand mark is supplied. */
+/** The Idaho Watch Collective logo in a steel-ringed medallion. */
 function Emblem({ size }: { size: number }) {
   return (
     <View style={[styles.emblem, { width: size, height: size, borderRadius: size / 2 }]}>
       <View style={[styles.emblemInner, { borderRadius: size / 2 }]} />
-      <Text style={[styles.emblemSmall, { fontSize: size * 0.085 }]}>IDAHO</Text>
-      <Peaks width={size * 0.36} />
-      <Text style={[styles.emblemBig, { fontSize: size * 0.15 }]}>WATCH</Text>
-      <Text style={[styles.emblemSmall, { fontSize: size * 0.075 }]}>COLLECTIVE</Text>
-    </View>
-  );
-}
-
-function Peaks({ width }: { width: number }) {
-  // Two simple mountain peaks drawn with rotated bars.
-  const bar = { position: 'absolute' as const, height: 2, backgroundColor: colors.brass, width: width * 0.42, bottom: width * 0.12 };
-  return (
-    <View style={{ width, height: width * 0.32, marginVertical: 2 }}>
-      <View style={[bar, { left: 0, transform: [{ rotate: '-38deg' }] }]} />
-      <View style={[bar, { left: width * 0.3, transform: [{ rotate: '38deg' }] }]} />
-      <View style={[bar, { left: width * 0.42, width: width * 0.34, bottom: width * 0.09, transform: [{ rotate: '-34deg' }] }]} />
-      <View style={[bar, { left: width * 0.64, width: width * 0.34, bottom: width * 0.09, transform: [{ rotate: '34deg' }] }]} />
+      <Image source={require('../../../assets/images/logo.png')} style={{ width: size * 0.62, height: size * 0.62 * (776 / 950) }} resizeMode="contain" accessibilityLabel="Idaho Watch Collective" />
     </View>
   );
 }
@@ -154,7 +138,7 @@ function Wheel({ size }: { size: number }) {
       ))}
       <View style={[styles.hub, { width: hub, height: hub, borderRadius: hub / 2 }]}>
         <LinearGradient colors={[colors.steelLight, colors.steelDark]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: hub / 2 }]} />
-        <View style={{ width: hub * 0.42, height: hub * 0.42, borderRadius: hub, backgroundColor: colors.navy, borderWidth: 2, borderColor: colors.brass }} />
+        <View style={{ width: hub * 0.42, height: hub * 0.42, borderRadius: hub, backgroundColor: colors.navy, borderWidth: 2, borderColor: colors.sage }} />
       </View>
     </View>
   );
@@ -164,19 +148,17 @@ const styles = StyleSheet.create({
   // No background: as the door swings, the vault interior behind it shows through.
   frame: { padding: 10, zIndex: 10 },
   door: {
-    flex: 1, borderRadius: 18, overflow: 'hidden', backfaceVisibility: 'hidden', borderWidth: 2, borderColor: '#2b3f73',
+    flex: 1, borderRadius: 18, overflow: 'hidden', backfaceVisibility: 'hidden', borderWidth: 2, borderColor: '#3c4754',
     shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 24, shadowOffset: { width: 12, height: 0 },
   },
   panel: { position: 'absolute', top: 22, left: 22, right: 22, bottom: 22, borderRadius: 12, borderWidth: 2, borderColor: 'rgba(199,204,212,0.28)' },
-  panelInner: { top: 34, left: 34, right: 34, bottom: 34, borderWidth: 1, borderColor: 'rgba(184,151,90,0.35)' },
+  panelInner: { top: 34, left: 34, right: 34, bottom: 34, borderWidth: 1, borderColor: 'rgba(139,146,144,0.35)' },
   hinge: { position: 'absolute', left: -2, width: 16, height: 74, borderRadius: 4, backgroundColor: colors.steelDark, borderWidth: 1, borderColor: colors.steel },
   boltColumn: { position: 'absolute', right: -14, top: 0, bottom: 0, justifyContent: 'space-evenly' },
   bolt: { width: 54, height: 18, borderRadius: 9, overflow: 'hidden', borderWidth: 1, borderColor: '#6f7785' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  emblem: { borderWidth: 3, borderColor: colors.brass, alignItems: 'center', justifyContent: 'center', backgroundColor: '#101d40' },
-  emblemInner: { position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderWidth: 1, borderColor: 'rgba(184,151,90,0.55)' },
-  emblemSmall: { fontFamily: fonts.serif, color: colors.brass, letterSpacing: 3 },
-  emblemBig: { fontFamily: fonts.serif, color: colors.cream, letterSpacing: 4, fontWeight: '600' },
+  emblem: { borderWidth: 3, borderColor: colors.steel, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1f272f' },
+  emblemInner: { position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderWidth: 1, borderColor: 'rgba(139,146,144,0.55)' },
   spoke: { position: 'absolute', borderRadius: 99, overflow: 'visible' },
   knob: { position: 'absolute', backgroundColor: colors.steel, borderWidth: 1, borderColor: colors.steelDark },
   hub: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#6f7785' },

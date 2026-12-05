@@ -6,11 +6,11 @@ export default function AdminLayout() {
     <Stack
       screenOptions={{
         title: 'Staff admin',
-        headerStyle: { backgroundColor: colors.cream },
-        headerTintColor: colors.navy,
-        headerTitleStyle: { fontFamily: fonts.serif, color: colors.ink },
+        headerStyle: { backgroundColor: colors.bg },
+        headerTintColor: colors.text,
+        headerTitleStyle: { fontFamily: fonts.serif, color: colors.text },
         headerShadowVisible: false,
-        contentStyle: { backgroundColor: colors.cream },
+        contentStyle: { backgroundColor: colors.bg },
         animation: 'none',
       }}
     />

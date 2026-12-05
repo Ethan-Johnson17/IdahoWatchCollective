@@ -99,7 +99,7 @@ export default function Vault() {
               </Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Account and requests" onPress={() => router.push('/menu')} style={styles.menu}>
-              <Icon ios="person.crop.circle" md="account_circle" color={colors.cream} size={30} />
+              <Icon ios="person.crop.circle" md="account_circle" color={colors.text} size={30} />
             </Pressable>
           </View>
 
@@ -141,8 +141,8 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.quilt },
   inner: { width: '100%', maxWidth: 1100, alignSelf: 'center', paddingHorizontal: space(5) },
   header: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: space(6) },
-  kicker: { fontFamily: fonts.sans, fontSize: 12, letterSpacing: 2.5, color: colors.brass },
-  title: { fontFamily: fonts.serif, fontSize: 32, color: colors.cream, marginTop: 4 },
+  kicker: { fontFamily: fonts.sans, fontSize: 12, letterSpacing: 2.5, color: colors.sage },
+  title: { fontFamily: fonts.serif, fontSize: 32, color: colors.text, marginTop: 4 },
   sub: { fontFamily: fonts.sans, fontSize: 14, color: colors.steel, marginTop: 4 },
   menu: { padding: space(2), marginRight: -space(2) },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },

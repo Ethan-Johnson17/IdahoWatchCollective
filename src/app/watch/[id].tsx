@@ -58,7 +58,7 @@ export default function WatchDetail() {
         <ScrollView horizontal contentContainerStyle={{ gap: space(2), paddingVertical: space(3) }}>
           {photos.map((p) => (
             <Pressable key={p.id} onPress={() => setSelected(p.id)} onLongPress={() => removePhoto(p)} accessibilityLabel="Show photo">
-              <Image source={{ uri: p.url }} style={[styles.thumb, p.id === shown?.id && { borderColor: colors.navy }]} />
+              <Image source={{ uri: p.url }} style={[styles.thumb, p.id === shown?.id && { borderColor: colors.text }]} />
             </Pressable>
           ))}
         </ScrollView>
@@ -73,7 +73,7 @@ export default function WatchDetail() {
       {w.reference ? <Body muted>Ref. {w.reference}</Body> : null}
 
       <Card style={{ marginTop: space(5), backgroundColor: colors.navy, borderColor: colors.navy }}>
-        <Label style={{ color: colors.brass }}>Simmons estimate</Label>
+        <Label style={{ color: colors.sage }}>Simmons estimate</Label>
         {estimate ? (
           <>
             <Text style={styles.estimate}>{estimateText(estimate.estimate_low, estimate.estimate_high)}</Text>
@@ -173,11 +173,11 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', backgroundColor: colors.quilt, borderRadius: 18, paddingVertical: space(8) },
+  hero: { alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingVertical: space(8) },
   ring: { padding: 10, borderRadius: 999, backgroundColor: colors.steel },
   thumb: { width: 64, height: 64, borderRadius: 8, borderWidth: 2, borderColor: 'transparent', backgroundColor: colors.line },
-  estimate: { fontFamily: fonts.serif, fontSize: 30, color: colors.cream, marginVertical: 2 },
-  serial: { fontFamily: fonts.sans, fontSize: 17, letterSpacing: 1.5, color: colors.ink, fontWeight: '600' },
-  reveal: { fontFamily: fonts.sans, fontSize: 16, color: colors.navy, fontWeight: '600' },
-  itemTitle: { fontFamily: fonts.serif, fontSize: 17, color: colors.ink },
+  estimate: { fontFamily: fonts.serif, fontSize: 30, color: colors.text, marginVertical: 2 },
+  serial: { fontFamily: fonts.sans, fontSize: 17, letterSpacing: 1.5, color: colors.text, fontWeight: '600' },
+  reveal: { fontFamily: fonts.sans, fontSize: 16, color: colors.text, fontWeight: '600' },
+  itemTitle: { fontFamily: fonts.serif, fontSize: 17, color: colors.text },
 });

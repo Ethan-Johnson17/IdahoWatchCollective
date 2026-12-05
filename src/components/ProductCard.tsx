@@ -50,12 +50,12 @@ export function gridWidth(windowWidth: number) {
 
 const styles = StyleSheet.create({
   image: { backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  noImage: { fontFamily: fonts.serif, color: colors.brass, fontSize: 18, letterSpacing: 2 },
+  noImage: { fontFamily: fonts.serif, color: colors.steel, fontSize: 18, letterSpacing: 2 },
   badge: {
-    position: 'absolute', top: 8, left: 8, backgroundColor: colors.cream, color: colors.navy, fontFamily: fonts.sans,
+    position: 'absolute', top: 8, left: 8, backgroundColor: colors.primary, color: colors.onPrimary, fontFamily: fonts.sans,
     fontSize: 11, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99,
   },
-  name: { fontFamily: fonts.serif, fontSize: 16, color: colors.ink, minHeight: 40 },
-  price: { fontFamily: fonts.sans, fontSize: 15, color: colors.ink, marginTop: 4, fontWeight: '600' },
+  name: { fontFamily: fonts.serif, fontSize: 16, color: colors.text, minHeight: 40 },
+  price: { fontFamily: fonts.sans, fontSize: 15, color: colors.text, marginTop: 4, fontWeight: '600' },
   was: { textDecorationLine: 'line-through', color: colors.muted, fontWeight: '400' },
 });

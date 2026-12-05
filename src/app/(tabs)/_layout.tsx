@@ -6,12 +6,12 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.navy,
+        tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.cream, borderTopColor: colors.line },
+        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.line },
         tabBarLabelStyle: { fontFamily: fonts.sans, fontSize: 12 },
-        headerStyle: { backgroundColor: colors.cream },
-        headerTitleStyle: { fontFamily: fonts.serif, color: colors.ink, fontSize: 20 },
+        headerStyle: { backgroundColor: colors.bg },
+        headerTitleStyle: { fontFamily: fonts.serif, color: colors.text, fontSize: 20 },
         headerShadowVisible: false,
       }}>
       <Tabs.Screen
@@ -19,9 +19,6 @@ export default function TabLayout() {
         options={{
           title: 'Vault',
           headerShown: false,
-          tabBarStyle: { backgroundColor: colors.navyDeep, borderTopColor: '#1d2c55' },
-          tabBarActiveTintColor: colors.cream,
-          tabBarInactiveTintColor: colors.steelDark,
           tabBarIcon: ({ color }) => <Icon ios="lock.fill" md="lock" color={color} />,
         }}
       />

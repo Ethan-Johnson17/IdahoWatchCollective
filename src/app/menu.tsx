@@ -22,13 +22,13 @@ export default function Menu() {
       <Body muted style={{ marginBottom: space(6) }}>{member.email}{isDemo ? ' · demo mode' : ''}</Body>
       {items.map((i) => (
         <Card key={i.title} onPress={() => router.push(i.href)}>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink }}>{i.title}</Text>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.text }}>{i.title}</Text>
           <Body muted style={{ fontSize: 14 }}>{i.body}</Body>
         </Card>
       ))}
       {!isDemo ? (
         <Card onPress={signOut}>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink }}>Sign out</Text>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.text }}>Sign out</Text>
         </Card>
       ) : null}
     </Screen>

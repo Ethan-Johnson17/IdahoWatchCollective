@@ -66,7 +66,7 @@ export default function Events() {
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', gap: space(4) },
   date: { width: 56, height: 64, borderRadius: 10, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  month: { color: colors.brass, fontFamily: fonts.sans, fontSize: 12, letterSpacing: 1.5 },
-  dayNum: { color: colors.cream, fontFamily: fonts.serif, fontSize: 24 },
-  title: { fontFamily: fonts.serif, fontSize: 19, color: colors.ink, marginBottom: 2 },
+  month: { color: colors.sage, fontFamily: fonts.sans, fontSize: 12, letterSpacing: 1.5 },
+  dayNum: { color: colors.text, fontFamily: fonts.serif, fontSize: 24 },
+  title: { fontFamily: fonts.serif, fontSize: 19, color: colors.text, marginBottom: 2 },
 });

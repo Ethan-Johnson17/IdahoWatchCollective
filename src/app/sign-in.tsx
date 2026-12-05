@@ -1,7 +1,7 @@
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Body, Button, ErrorNote, Field, H1 } from '@/components/ui';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { Body, Button, ErrorNote, Field } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { colors, fonts, space } from '@/lib/theme';
 
@@ -28,8 +28,8 @@ export default function SignIn() {
   return (
     <View style={styles.page}>
       <View style={styles.card}>
-        <Text style={styles.kicker}>SIMMONS FINE JEWELRY</Text>
-        <H1 style={{ textAlign: 'center' }}>Idaho Watch Collective</H1>
+        <Image source={require('../../assets/images/logo.png')} style={styles.logo} resizeMode="contain" accessibilityLabel="Idaho Watch Collective" />
+        <Text style={styles.kicker}>BY SIMMONS FINE JEWELRY</Text>
         {sent ? (
           <>
             <Body style={{ textAlign: 'center', marginTop: space(4) }}>
@@ -63,7 +63,8 @@ export default function SignIn() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.navyDeep, alignItems: 'center', justifyContent: 'center', padding: space(5) },
-  card: { width: '100%', maxWidth: 440, backgroundColor: colors.cream, borderRadius: 18, padding: space(8) },
-  kicker: { textAlign: 'center', fontFamily: fonts.sans, fontSize: 12, letterSpacing: 2.5, color: colors.brass, marginBottom: space(2) },
+  page: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: space(5) },
+  card: { width: '100%', maxWidth: 440, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: space(8) },
+  logo: { width: 200, height: 163, alignSelf: 'center', marginBottom: space(4) },
+  kicker: { textAlign: 'center', fontFamily: fonts.sans, fontSize: 12, letterSpacing: 2.5, color: colors.sage, marginBottom: space(6) },
 });

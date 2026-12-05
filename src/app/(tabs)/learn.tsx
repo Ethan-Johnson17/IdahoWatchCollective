@@ -44,5 +44,5 @@ export default function Learn() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space(3), alignItems: 'center' },
   thumb: { width: 72, height: 72, borderRadius: 8, backgroundColor: colors.line },
-  title: { fontFamily: fonts.serif, fontSize: 17, color: colors.ink, marginBottom: 2 },
+  title: { fontFamily: fonts.serif, fontSize: 17, color: colors.text, marginBottom: 2 },
 });

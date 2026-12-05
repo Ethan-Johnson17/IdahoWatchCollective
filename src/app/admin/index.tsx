@@ -51,7 +51,7 @@ function RequestCard({ r, onDone }: { r: WatchRequest; onDone: () => void }) {
   return (
     <Card style={{ borderLeftWidth: 5, borderLeftColor: tone }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink, flexShrink: 1 }}>
+        <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.text, flexShrink: 1 }}>
           {r.type === 'valuation' ? 'Valuation' : 'Trade-in'} · {r.watch ? watchName(r.watch) : 'Watch'}
         </Text>
         <Text style={{ fontFamily: fonts.sans, fontWeight: '700', color: tone }}>{waited} day{waited === 1 ? '' : 's'} waiting</Text>
