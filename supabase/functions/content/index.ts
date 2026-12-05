@@ -1,0 +1,186 @@
+// Reads products, events and articles from the Simmons WordPress site.
+// The WooCommerce read-only keys stay here on the server, never in the app.
+//
+//   GET ?kind=products&list=new-arrivals|watches|swag
+//   GET ?kind=product&id=123
+//   GET ?kind=events
+//   GET ?kind=articles
+//   GET ?kind=article&id=123
+//
+// Secrets: WP_URL, WC_CONSUMER_KEY, WC_CONSUMER_SECRET
+// Optional: WC_CAT_NEW_ARRIVALS (default "new-arrivals"), WC_CAT_WATCHES ("watches"),
+//           WC_CAT_SWAG ("collective-swag"), WC_TAG_IN_STORE ("in-store-only"),
+//           WP_CAT_EDUCATION ("education"), EVENTS_SOURCE ("tribe" | "posts"),
+//           WP_CAT_EVENTS ("events", used when EVENTS_SOURCE=posts)
+import { caller, cors, json } from '../_shared/http.ts';
+
+const env = (k: string, d = '') => Deno.env.get(k) ?? d;
+const WP = env('WP_URL').replace(/\/$/, '');
+const LISTS: Record<string, string> = {
+  'new-arrivals': env('WC_CAT_NEW_ARRIVALS', 'new-arrivals'),
+  watches: env('WC_CAT_WATCHES', 'watches'),
+  swag: env('WC_CAT_SWAG', 'collective-swag'),
+};
+const IN_STORE_TAG = env('WC_TAG_IN_STORE', 'in-store-only');
+
+// --- small in-memory cache (per function instance) --------------------------
+const cache = new Map<string, { at: number; value: unknown }>();
+async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < ttlMs) return hit.value as T;
+  const value = await load();
+  cache.set(key, { at: Date.now(), value });
+  return value;
+}
+
+async function wc(path: string, params: Record<string, string | number> = {}) {
+  const url = new URL(`${WP}/wp-json/wc/v3/${path}`);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
+  const auth = btoa(`${env('WC_CONSUMER_KEY')}:${env('WC_CONSUMER_SECRET')}`);
+  const res = await fetch(url, { headers: { Authorization: `Basic ${auth}` } });
+  if (!res.ok) throw new Error(`WooCommerce ${path}: ${res.status}`);
+  return res.json();
+}
+
+async function wp(path: string, params: Record<string, string | number> = {}) {
+  const url = new URL(`${WP}/wp-json/${path}`);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`WordPress ${path}: ${res.status}`);
+  return res.json();
+}
+
+const stripHtml = (s = '') =>
+  s.replace(/<[^>]+>/g, '').replace(/&#8217;/g, '’').replace(/&#8220;|&#8221;/g, '"')
+    .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#8211;/g, '–').replace(/\s+/g, ' ').trim();
+
+// --- products ----------------------------------------------------------------
+// deno-lint-ignore no-explicit-any
+function toProduct(p: any) {
+  const tags: string[] = (p.tags ?? []).map((t: { slug: string }) => t.slug);
+  return {
+    id: p.id as number,
+    name: stripHtml(p.name),
+    price: p.price ? Number(p.price) : null,
+    regularPrice: p.regular_price ? Number(p.regular_price) : null,
+    onSale: Boolean(p.on_sale),
+    inStock: p.stock_status !== 'outofstock',
+    inStoreOnly: tags.includes(IN_STORE_TAG),
+    image: p.images?.[0]?.src ?? null,
+    images: (p.images ?? []).map((i: { src: string }) => i.src) as string[],
+    permalink: p.permalink as string,
+    shortDescription: stripHtml(p.short_description),
+    description: p.description as string,
+    categories: (p.categories ?? []).map((c: { name: string }) => stripHtml(c.name)) as string[],
+    dateCreated: p.date_created as string,
+  };
+}
+
+async function categoryId(taxonomy: 'products/categories' | 'posts', slug: string): Promise<number | null> {
+  return cached(`cat:${taxonomy}:${slug}`, 60 * 60_000, async () => {
+    const rows = taxonomy === 'products/categories'
+      ? await wc('products/categories', { slug })
+      : await wp('wp/v2/categories', { slug });
+    return rows[0]?.id ?? null;
+  });
+}
+
+async function products(list: string) {
+  const slug = LISTS[list];
+  if (!slug) throw new Error('Unknown list');
+  return cached(`products:${list}`, 5 * 60_000, async () => {
+    const id = await categoryId('products/categories', slug);
+    if (!id) return [];
+    const rows = await wc('products', { category: id, status: 'publish', per_page: 50, orderby: 'date', order: 'desc' });
+    return rows.map(toProduct);
+  });
+}
+
+// --- events ------------------------------------------------------------------
+async function events() {
+  return cached('events', 5 * 60_000, async () => {
+    if (env('EVENTS_SOURCE', 'tribe') === 'tribe') {
+      // The Events Calendar plugin
+      const data = await wp('tribe/events/v1/events', { per_page: 50, start_date: new Date().toISOString().slice(0, 10) });
+      // deno-lint-ignore no-explicit-any
+      return (data.events ?? []).map((e: any) => ({
+        id: e.id as number,
+        title: stripHtml(e.title),
+        start: e.utc_start_date ? e.utc_start_date.replace(' ', 'T') + 'Z' : e.start_date,
+        end: e.utc_end_date ? e.utc_end_date.replace(' ', 'T') + 'Z' : e.end_date,
+        allDay: Boolean(e.all_day),
+        place: e.venue?.venue ? stripHtml([e.venue.venue, e.venue.city].filter(Boolean).join(', ')) : '',
+        summary: stripHtml(e.excerpt || e.description).slice(0, 280),
+        image: e.image?.url ?? null,
+        url: e.url as string,
+      }));
+    }
+    // Fallback: ordinary posts in an "Events" category. The post date is used as the event date.
+    const cat = await categoryId('posts', env('WP_CAT_EVENTS', 'events'));
+    if (!cat) return [];
+    const rows = await wp('wp/v2/posts', { categories: cat, per_page: 50, _embed: 1 });
+    // deno-lint-ignore no-explicit-any
+    return rows.map((p: any) => ({
+      id: p.id, title: stripHtml(p.title.rendered), start: p.date_gmt + 'Z', end: null, allDay: false, place: '',
+      summary: stripHtml(p.excerpt.rendered).slice(0, 280),
+      image: p._embedded?.['wp:featuredmedia']?.[0]?.source_url ?? null, url: p.link,
+    }));
+  });
+}
+
+// --- articles ----------------------------------------------------------------
+// Topics are the child categories of "Education" (e.g. Movements, Complications,
+// Care, Buying pre-owned). Posts filed directly under Education go to "General".
+async function articles() {
+  return cached('articles', 10 * 60_000, async () => {
+    const edu = await categoryId('posts', env('WP_CAT_EDUCATION', 'education'));
+    if (!edu) return [];
+    const children: { id: number; name: string }[] = await wp('wp/v2/categories', { parent: edu, per_page: 100 });
+    const topicName = new Map(children.map((c) => [c.id, stripHtml(c.name)]));
+    const rows = await wp('wp/v2/posts', {
+      categories: [edu, ...children.map((c) => c.id)].join(','), per_page: 100, _embed: 1,
+      _fields: 'id,date,title,excerpt,categories,link,_links,_embedded',
+    });
+    // deno-lint-ignore no-explicit-any
+    return rows.map((p: any) => ({
+      id: p.id as number,
+      title: stripHtml(p.title.rendered),
+      excerpt: stripHtml(p.excerpt.rendered),
+      topic: (p.categories as number[]).map((c) => topicName.get(c)).find(Boolean) ?? 'General',
+      image: p._embedded?.['wp:featuredmedia']?.[0]?.source_url ?? null,
+      date: p.date as string,
+      url: p.link as string,
+    }));
+  });
+}
+
+async function article(id: number) {
+  return cached(`article:${id}`, 10 * 60_000, async () => {
+    const p = await wp(`wp/v2/posts/${id}`, { _embed: 1 });
+    return {
+      id: p.id, title: stripHtml(p.title.rendered), html: p.content.rendered as string, date: p.date,
+      image: p._embedded?.['wp:featuredmedia']?.[0]?.source_url ?? null, url: p.link,
+    };
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (!WP) return json({ error: 'WP_URL is not configured' }, 500);
+  if (!(await caller(req))) return json({ error: 'Not signed in' }, 401);
+
+  const q = new URL(req.url).searchParams;
+  try {
+    switch (q.get('kind')) {
+      case 'products': return json(await products(q.get('list') ?? 'new-arrivals'));
+      case 'product': return json(toProduct(await wc(`products/${Number(q.get('id'))}`)));
+      case 'events': return json(await events());
+      case 'articles': return json(await articles());
+      case 'article': return json(await article(Number(q.get('id'))));
+      default: return json({ error: 'Unknown kind' }, 400);
+    }
+  } catch (e) {
+    console.error(e);
+    return json({ error: 'Could not reach the website right now' }, 502);
+  }
+});

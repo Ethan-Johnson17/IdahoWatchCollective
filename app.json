@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Idaho Watch Collective",
+    "slug": "idaho-watch-collective",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "idahowatchcollective",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.simmonsfinejewelry.collective"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#14234a",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.simmonsfinejewelry.collective"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Idaho Watch Collective",
+      "shortName": "Collective",
+      "themeColor": "#14234a",
+      "backgroundColor": "#0b1530"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0b1530"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose photos of your watches and their papers.",
+          "cameraPermission": "Take photos of your watches and their papers."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

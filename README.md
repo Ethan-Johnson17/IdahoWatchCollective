@@ -1,4 +1,7 @@
 # IdahoWatchCollective
+
+**Getting started:** `npm install` then `npm run web` opens the app in demo mode with sample data. To connect the real backend, follow [docs/SETUP.md](docs/SETUP.md).
+
 Idaho Watch Collective App — Product Spec (MVP)
 Dec 2, 2026 · @Ethan
 Overview

@@ -1,0 +1,16 @@
+# Supabase CLI config for local development (`npx supabase start`).
+project_id = "idaho-watch-collective"
+
+[auth]
+site_url = "http://localhost:8081"
+additional_redirect_urls = ["http://localhost:8081", "https://collective.simmonsfinejewelry.com"]
+# Invite-only: nobody can sign themselves up.
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
+
+[functions.notify]
+# Called by database webhooks with a shared secret, not a user token.
+verify_jwt = false
