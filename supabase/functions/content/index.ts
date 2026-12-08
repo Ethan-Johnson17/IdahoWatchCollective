@@ -76,6 +76,11 @@ function toProduct(p: any) {
   };
 }
 
+// deno-lint-ignore no-explicit-any
+function sellable(p: any) {
+  return p.purchasable === true && p.stock_status === 'instock' && (p.manage_stock !== true || (p.stock_quantity ?? 0) > 0);
+}
+
 async function categoryId(taxonomy: 'products/categories' | 'posts', slug: string): Promise<number | null> {
   return cached(`cat:${taxonomy}:${slug}`, 60 * 60_000, async () => {
     const rows = taxonomy === 'products/categories'
@@ -93,8 +98,13 @@ async function products(list: string) {
     // No "new arrivals" category on the store: show the newest watches instead.
     if (!id && list === 'new-arrivals') id = await categoryId('products/categories', LISTS.watches);
     if (!id) return [];
-    const rows = await wc('products', { category: id, status: 'publish', per_page: list === 'new-arrivals' ? 24 : 50, orderby: 'date', order: 'desc' });
-    return rows.map(toProduct);
+    // Only pieces the website sells right now: in stock and showing "Add to cart".
+    // Out-of-stock watches show "Call for Availability" on the site and are left out.
+    const rows = await wc('products', {
+      category: id, status: 'publish', stock_status: 'instock',
+      per_page: list === 'new-arrivals' ? 24 : 50, orderby: 'date', order: 'desc',
+    });
+    return rows.filter(sellable).map(toProduct);
   });
 }
 
