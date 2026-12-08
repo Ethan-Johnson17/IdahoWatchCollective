@@ -1,9 +1,10 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts } from '@/lib/theme';
 import type { Watch } from '@/lib/types';
-import { DialPhoto, DialPlaceholder } from './Dial';
+import { CasedPhoto, DialPlaceholder } from './Dial';
+
+const CELL = require('../../../assets/images/vault/winder.png');
 
 const native = Platform.OS !== 'web';
 
@@ -41,7 +42,7 @@ export function WinderCell({ watch, size, index, active, reduceMotion, onPress }
     return () => loop.current?.stop();
   }, [watch, active, reduceMotion, index, spin]);
 
-  const dial = size * 0.6;
+  const head = size * 0.917; // matches the rendered cushion
   const label = watch ? [watch.brand, watch.model].filter(Boolean).join(' ') : 'Add a watch';
 
   return (
@@ -50,33 +51,25 @@ export function WinderCell({ watch, size, index, active, reduceMotion, onPress }
       accessibilityRole="button"
       accessibilityLabel={watch ? `Open ${label}` : 'Add a watch'}
       style={({ pressed }) => [{ width: size, alignItems: 'center' }, pressed && { opacity: 0.85 }]}>
-      <View style={[styles.box, { width: size, height: size, borderRadius: size * 0.08 }]}>
-        <LinearGradient colors={['#111112', '#202023']} style={[StyleSheet.absoluteFill, { borderRadius: size * 0.08 }]} />
-        <View style={[styles.cushion, { width: size * 0.78, height: size * 0.78, borderRadius: size * 0.2 }]}>
-          <LinearGradient
-            colors={['#2a2f3a', '#16191f']}
-            start={{ x: 0.3, y: 0 }}
-            end={{ x: 0.7, y: 1 }}
-            style={[StyleSheet.absoluteFill, { borderRadius: size * 0.2 }]}
-          />
-          {watch ? (
-            <Animated.View
-              style={{
-                width: dial + 8, height: dial + 8, borderRadius: dial, padding: 4, backgroundColor: colors.steel,
-                transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '720deg'] }) }],
-              }}>
-              {watch.photo?.url ? (
-                <DialPhoto uri={watch.photo.url} crop={watch.photo.crop} size={dial} />
-              ) : (
-                <DialPlaceholder size={dial} seed={watch.id + watch.brand} />
-              )}
-            </Animated.View>
-          ) : (
-            <View style={[styles.empty, { width: dial, height: dial, borderRadius: dial }]}>
-              <Text style={styles.plus}>+</Text>
-            </View>
-          )}
-        </View>
+      <View style={[styles.box, { width: size, height: size, borderRadius: size * 0.12 }]}>
+        <Image source={CELL} style={[StyleSheet.absoluteFill, { width: size, height: size }]} />
+        {watch ? (
+          <Animated.View
+            style={{
+              width: head, height: head,
+              transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '720deg'] }) }],
+            }}>
+            {watch.photo?.url ? (
+              <CasedPhoto uri={watch.photo.url} crop={watch.photo.crop} size={head} />
+            ) : (
+              <DialPlaceholder size={head} seed={watch.id + watch.brand} />
+            )}
+          </Animated.View>
+        ) : (
+          <View style={[styles.empty, { width: size * 0.42, height: size * 0.42, borderRadius: size }]}>
+            <Text style={styles.plus}>+</Text>
+          </View>
+        )}
       </View>
       <Text numberOfLines={2} style={[styles.label, !watch && { color: colors.steelDark }]}>{label}</Text>
     </Pressable>
@@ -85,11 +78,10 @@ export function WinderCell({ watch, size, index, active, reduceMotion, onPress }
 
 const styles = StyleSheet.create({
   box: {
-    alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#3a3a40',
-    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 6,
+    alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 12, shadowOffset: { width: 0, height: 8 },
   },
-  cushion: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#3a3f4b' },
-  empty: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.steelDark, alignItems: 'center', justifyContent: 'center' },
+  empty: { borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(199,204,212,0.35)', alignItems: 'center', justifyContent: 'center' },
   plus: { color: colors.steelDark, fontSize: 30, fontFamily: fonts.sans, marginTop: -2 },
   label: { marginTop: 8, color: colors.text, fontFamily: fonts.serif, fontSize: 14, textAlign: 'center', minHeight: 36 },
 });

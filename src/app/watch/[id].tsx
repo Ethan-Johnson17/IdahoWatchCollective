@@ -3,7 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Body, Button, Card, ErrorNote, H1, H2, Label, Loading, Row, Screen, StatusPill, confirm, notify } from '@/components/ui';
-import { DialPhoto, DialPlaceholder } from '@/components/vault/Dial';
+import { CasedPhoto, DialPlaceholder } from '@/components/vault/Dial';
 import { deletePhoto, deleteWatch, getWatch, revealSerial, setPrimaryPhoto } from '@/lib/api';
 import { useMember } from '@/lib/auth';
 import { day, estimateText, money, statusText } from '@/lib/format';
@@ -50,9 +50,7 @@ export default function WatchDetail() {
     <Screen>
       <Stack.Screen options={{ title: w.brand }} />
       <View style={styles.hero}>
-        <View style={styles.ring}>
-          {shown?.url ? <DialPhoto uri={shown.url} crop={shown.crop} size={220} /> : <DialPlaceholder size={220} seed={w.id + w.brand} />}
-        </View>
+        {shown?.url ? <CasedPhoto uri={shown.url} crop={shown.crop} size={340} /> : <DialPlaceholder size={340} seed={w.id + w.brand} />}
       </View>
       {photos.length > 0 ? (
         <ScrollView horizontal contentContainerStyle={{ gap: space(2), paddingVertical: space(3) }}>
@@ -173,8 +171,7 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingVertical: space(8) },
-  ring: { padding: 10, borderRadius: 999, backgroundColor: colors.steel },
+  hero: { alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingVertical: space(2), overflow: 'hidden' },
   thumb: { width: 64, height: 64, borderRadius: 8, borderWidth: 2, borderColor: 'transparent', backgroundColor: colors.line },
   estimate: { fontFamily: fonts.serif, fontSize: 30, color: colors.text, marginVertical: 2 },
   serial: { fontFamily: fonts.sans, fontSize: 17, letterSpacing: 1.5, color: colors.text, fontWeight: '600' },

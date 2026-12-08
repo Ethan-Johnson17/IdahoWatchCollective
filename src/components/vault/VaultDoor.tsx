@@ -1,9 +1,22 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { colors, fonts } from '@/lib/theme';
 
 const native = Platform.OS !== 'web';
+
+// Rendered parts (see docs/vault-renders.md). All share one coordinate system,
+// in "door units": the door disc has radius 1.
+const IMG = {
+  frame: require('../../../assets/images/vault/frame.png'), // spans 3.0 units, round opening
+  bolts: require('../../../assets/images/vault/bolts.png'), // spans 2.1 units
+  door: require('../../../assets/images/vault/door.png'), // spans 2.1 units
+  wheel: require('../../../assets/images/vault/wheel.png'), // spans 0.94 units
+};
+const FRAME_SPAN = 3.0;
+const DOOR_SPAN = 2.1;
+const WHEEL_SPAN = 0.94;
+const WHEEL_DROP = 0.19; // wheel centre sits this far below the door centre
+const BG = colors.bg; // the frame image fades to this at its edges
 
 /**
  * The closed vault door. Tap once to open: the bolts retract, the handle
@@ -11,7 +24,7 @@ const native = Platform.OS !== 'web';
  * animation skips to the end. With reduce-motion on, the door simply fades.
  */
 export function VaultDoor({ reduceMotion, onOpened }: { reduceMotion: boolean; onOpened: () => void }) {
-  const { width, height } = useWindowDimensions();
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   const [opening, setOpening] = useState(false);
   const done = useRef(false);
   const bolts = useRef(new Animated.Value(0)).current;
@@ -33,11 +46,11 @@ export function VaultDoor({ reduceMotion, onOpened }: { reduceMotion: boolean; o
     anim.current = reduceMotion
       ? Animated.timing(fade, { toValue: 0, duration: 350, useNativeDriver: native })
       : Animated.sequence([
-          Animated.timing(bolts, { toValue: 1, duration: 330, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
-          Animated.timing(handle, { toValue: 1, duration: 420, easing: Easing.inOut(Easing.cubic), useNativeDriver: native }),
+          Animated.timing(handle, { toValue: 1, duration: 520, easing: Easing.inOut(Easing.cubic), useNativeDriver: native }),
+          Animated.timing(bolts, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
           Animated.parallel([
-            Animated.timing(swing, { toValue: 1, duration: 750, easing: Easing.inOut(Easing.cubic), useNativeDriver: native }),
-            Animated.timing(fade, { toValue: 0, duration: 250, delay: 550, useNativeDriver: native }),
+            Animated.timing(swing, { toValue: 1, duration: 800, easing: Easing.inOut(Easing.cubic), useNativeDriver: native }),
+            Animated.timing(fade, { toValue: 0, duration: 260, delay: 580, useNativeDriver: native }),
           ]),
         ]);
     anim.current.start(({ finished }) => finished && finish());
@@ -45,122 +58,88 @@ export function VaultDoor({ reduceMotion, onOpened }: { reduceMotion: boolean; o
 
   useEffect(() => () => anim.current?.stop(), []);
 
-  const small = width < 600;
-  const emblem = small ? 160 : 210;
-  const wheel = small ? 150 : 190;
-  const boltCount = height > 700 ? 5 : 4;
+  const onLayout = (e: LayoutChangeEvent) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
+
+  let scene = null;
+  if (box) {
+    const door = Math.min(box.w * 0.84, box.h * 0.6);
+    const unit = door / DOOR_SPAN;
+    const frame = unit * FRAME_SPAN;
+    const wheel = unit * WHEEL_SPAN;
+    const cx = box.w / 2;
+    const cy = box.h / 2 - unit * 0.12;
+    const left = cx - frame / 2;
+    const top = cy - frame / 2;
+    // Solid wall around the frame image; only the round opening lets the vault show through.
+    const fill = [
+      { left: 0, top: 0, right: 0, height: Math.max(0, top) },
+      { left: 0, top: top + frame, right: 0, bottom: 0 },
+      { left: 0, top, width: Math.max(0, left), height: frame },
+      { left: left + frame, top, right: 0, height: frame },
+    ];
+    scene = (
+      <>
+        {fill.map((s, i) => (
+          <View key={i} style={[styles.abs, s, { backgroundColor: BG }]} />
+        ))}
+        <Image source={IMG.frame} style={[styles.abs, { left, top, width: frame, height: frame }]} />
+        <Animated.Image
+          source={IMG.bolts}
+          style={[
+            styles.abs,
+            {
+              left: cx - door / 2, top: cy - door / 2, width: door, height: door,
+              transform: [{ scale: bolts.interpolate({ inputRange: [0, 1], outputRange: [1, 0.9] }) }],
+            },
+          ]}
+        />
+        <Animated.View
+          style={[
+            styles.abs,
+            {
+              left: cx - door / 2, top: cy - door / 2, width: door, height: door,
+              transformOrigin: 'left center',
+              transform: [
+                { perspective: door * 3 },
+                { rotateY: swing.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-104deg'] }) },
+              ],
+            },
+          ]}>
+          <Image source={IMG.door} style={[StyleSheet.absoluteFill, { width: door, height: door }]} accessibilityLabel="Idaho Watch Collective vault door" />
+          <Animated.Image
+            source={IMG.wheel}
+            style={[
+              styles.abs,
+              {
+                left: door / 2 - wheel / 2, top: door / 2 + unit * WHEEL_DROP - wheel / 2, width: wheel, height: wheel,
+                transform: [{ rotate: handle.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-150deg'] }) }],
+              },
+            ]}
+          />
+        </Animated.View>
+        <Animated.Text style={[styles.tap, { top: cy + unit * 1.38, opacity: swing.interpolate({ inputRange: [0, 0.2], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
+          {opening ? 'Tap to skip' : 'Tap to open'}
+        </Animated.Text>
+      </>
+    );
+  }
 
   return (
-    <Animated.View
-      style={[StyleSheet.absoluteFill, styles.frame, { opacity: fade }]}
-      accessibilityViewIsModal>
+    <Animated.View style={[StyleSheet.absoluteFill, styles.root, { opacity: fade }]} onLayout={onLayout} accessibilityViewIsModal>
+      {!box && <View style={[StyleSheet.absoluteFill, { backgroundColor: BG }]} />}
       <Pressable
         style={StyleSheet.absoluteFill}
         onPress={open}
         accessibilityRole="button"
         accessibilityLabel={opening ? 'Skip animation' : 'Open the vault'}>
-        <Animated.View
-          style={[
-            styles.door,
-            {
-              transformOrigin: 'left center',
-              transform: [
-                { perspective: 900 },
-                { rotateY: swing.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-104deg'] }) },
-              ],
-            },
-          ]}>
-          <LinearGradient
-            colors={['#36424f', colors.navy, '#1d252d']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.panel} />
-          <View style={[styles.panel, styles.panelInner]} />
-
-          {/* Hinges on the left edge */}
-          <View style={[styles.hinge, { top: '16%' }]} />
-          <View style={[styles.hinge, { bottom: '16%' }]} />
-
-          {/* Locking bolts on the right edge, sliding back into the door */}
-          <View style={styles.boltColumn} pointerEvents="none">
-            {Array.from({ length: boltCount }).map((_, i) => (
-              <Animated.View
-                key={i}
-                style={[styles.bolt, { transform: [{ translateX: bolts.interpolate({ inputRange: [0, 1], outputRange: [0, -34] }) }] }]}>
-                <LinearGradient colors={[colors.steelLight, colors.steel, colors.steelDark]} style={StyleSheet.absoluteFill} />
-              </Animated.View>
-            ))}
-          </View>
-
-          <View style={styles.center} pointerEvents="none">
-            <Emblem size={emblem} />
-            <Animated.View
-              style={{
-                width: wheel,
-                height: wheel,
-                marginTop: small ? 28 : 40,
-                transform: [{ rotate: handle.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '120deg'] }) }],
-              }}>
-              <Wheel size={wheel} />
-            </Animated.View>
-            <Text style={styles.tap}>{opening ? 'Tap to skip' : 'Tap to open'}</Text>
-          </View>
-        </Animated.View>
+        {scene}
       </Pressable>
     </Animated.View>
   );
 }
 
-/** The Idaho Watch Collective logo in a steel-ringed medallion. */
-function Emblem({ size }: { size: number }) {
-  return (
-    <View style={[styles.emblem, { width: size, height: size, borderRadius: size / 2 }]}>
-      <View style={[styles.emblemInner, { borderRadius: size / 2 }]} />
-      <Image source={require('../../../assets/images/logo.png')} style={{ width: size * 0.62, height: size * 0.62 * (776 / 950) }} resizeMode="contain" accessibilityLabel="Idaho Watch Collective" />
-    </View>
-  );
-}
-
-/** A three-spoke brushed-steel handle wheel. */
-function Wheel({ size }: { size: number }) {
-  const hub = size * 0.3;
-  const knob = size * 0.13;
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      {[0, 60, 120].map((deg) => (
-        <View key={deg} style={[styles.spoke, { width: size, height: size * 0.07, transform: [{ rotate: `${deg}deg` }] }]}>
-          <LinearGradient colors={[colors.steelLight, colors.steel, colors.steelDark]} style={[StyleSheet.absoluteFill, { borderRadius: 99 }]} />
-          <View style={[styles.knob, { width: knob, height: knob, borderRadius: knob / 2, left: -knob / 2 + size * 0.035, top: -knob / 2 + size * 0.035 }]} />
-          <View style={[styles.knob, { width: knob, height: knob, borderRadius: knob / 2, right: -knob / 2 + size * 0.035, top: -knob / 2 + size * 0.035 }]} />
-        </View>
-      ))}
-      <View style={[styles.hub, { width: hub, height: hub, borderRadius: hub / 2 }]}>
-        <LinearGradient colors={[colors.steelLight, colors.steelDark]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: hub / 2 }]} />
-        <View style={{ width: hub * 0.42, height: hub * 0.42, borderRadius: hub, backgroundColor: colors.navy, borderWidth: 2, borderColor: colors.sage }} />
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  // No background: as the door swings, the vault interior behind it shows through.
-  frame: { padding: 10, zIndex: 10 },
-  door: {
-    flex: 1, borderRadius: 18, overflow: 'hidden', backfaceVisibility: 'hidden', borderWidth: 2, borderColor: '#3c4754',
-    shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 24, shadowOffset: { width: 12, height: 0 },
-  },
-  panel: { position: 'absolute', top: 22, left: 22, right: 22, bottom: 22, borderRadius: 12, borderWidth: 2, borderColor: 'rgba(199,204,212,0.28)' },
-  panelInner: { top: 34, left: 34, right: 34, bottom: 34, borderWidth: 1, borderColor: 'rgba(139,146,144,0.35)' },
-  hinge: { position: 'absolute', left: -2, width: 16, height: 74, borderRadius: 4, backgroundColor: colors.steelDark, borderWidth: 1, borderColor: colors.steel },
-  boltColumn: { position: 'absolute', right: -14, top: 0, bottom: 0, justifyContent: 'space-evenly' },
-  bolt: { width: 54, height: 18, borderRadius: 9, overflow: 'hidden', borderWidth: 1, borderColor: '#6f7785' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  emblem: { borderWidth: 3, borderColor: colors.steel, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1f272f' },
-  emblemInner: { position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderWidth: 1, borderColor: 'rgba(139,146,144,0.55)' },
-  spoke: { position: 'absolute', borderRadius: 99, overflow: 'visible' },
-  knob: { position: 'absolute', backgroundColor: colors.steel, borderWidth: 1, borderColor: colors.steelDark },
-  hub: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#6f7785' },
-  tap: { marginTop: 36, fontFamily: fonts.serif, fontSize: 18, letterSpacing: 2, color: colors.steel },
+  root: { zIndex: 10, overflow: 'hidden' },
+  abs: { position: 'absolute' },
+  tap: { position: 'absolute', left: 0, right: 0, textAlign: 'center', fontFamily: fonts.serif, fontSize: 18, letterSpacing: 2, color: colors.steel },
 });

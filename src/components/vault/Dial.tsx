@@ -1,41 +1,39 @@
-import { Image } from 'react-native';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { colors } from '@/lib/theme';
 import type { Crop } from '@/lib/types';
 
-const DIALS = [
-  { face: '#111418', marks: '#e9e4d8', hands: '#e9e4d8' },
-  { face: '#16264a', marks: '#e9e4d8', hands: '#f2efe8' },
-  { face: '#f1eee6', marks: '#1d2433', hands: '#1d2433' },
-  { face: '#1f4a3a', marks: '#efe9da', hands: '#efe9da' },
-  { face: '#c9ccd1', marks: '#1d2433', hands: '#1d2433' },
+// Rendered watch heads (case, dial and strap ends) for watches without a photo yet.
+const HEADS = [
+  require('../../../assets/images/vault/watch-black.png'),
+  require('../../../assets/images/vault/watch-navy.png'),
+  require('../../../assets/images/vault/watch-white.png'),
+  require('../../../assets/images/vault/watch-green.png'),
+  require('../../../assets/images/vault/watch-silver.png'),
 ];
-// FNV-1a, so similar seeds still land on different dial colors.
+/** The same case with no dial, laid over a member's own dial photo. */
+export const CASE_IMAGE = require('../../../assets/images/vault/case.png');
+/** Share of a watch-head image's width taken by the dial opening (slightly over, so no gap shows). */
+export const DIAL_SHARE = 0.48;
+
+// FNV-1a, so similar seeds still land on different dials.
 const hash = (s: string) => {
   let h = 0x811c9dc5;
   for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
   return h;
 };
 
-/** A drawn dial for watches without a photo yet. Colors vary by watch. */
+/** A rendered watch for watches without a photo yet. `size` is the whole head; the dial varies by watch. */
 export function DialPlaceholder({ size, seed }: { size: number; seed: string }) {
-  const d = DIALS[hash(seed) % DIALS.length];
-  const r = size / 2;
+  return <Image source={HEADS[hash(seed) % HEADS.length]} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />;
+}
+
+/** A member's dial photo set into the rendered steel case. `size` is the whole head. */
+export function CasedPhoto({ uri, crop, size }: { uri: string; crop: Crop; size: number }) {
+  const dial = size * DIAL_SHARE;
   return (
-    <View style={{ width: size, height: size, borderRadius: r, backgroundColor: d.face, alignItems: 'center', justifyContent: 'center' }}>
-      {Array.from({ length: 12 }).map((_, i) => (
-        <View
-          key={i}
-          style={{
-            position: 'absolute', width: i % 3 === 0 ? size * 0.045 : size * 0.025, height: i % 3 === 0 ? size * 0.13 : size * 0.08,
-            backgroundColor: d.marks, borderRadius: 2,
-            transform: [{ rotate: `${i * 30}deg` }, { translateY: -r * 0.78 }],
-          }}
-        />
-      ))}
-      <View style={[styles.hand, { width: size * 0.04, height: r * 0.5, backgroundColor: d.hands, transform: [{ rotate: '-60deg' }, { translateY: -r * 0.22 }] }]} />
-      <View style={[styles.hand, { width: size * 0.03, height: r * 0.72, backgroundColor: d.hands, transform: [{ rotate: '48deg' }, { translateY: -r * 0.33 }] }]} />
-      <View style={{ width: size * 0.07, height: size * 0.07, borderRadius: size, backgroundColor: d.hands }} />
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <DialPhoto uri={uri} crop={crop} size={dial} />
+      <Image source={CASE_IMAGE} style={[StyleSheet.absoluteFill, { width: size, height: size }]} accessibilityIgnoresInvertColors />
     </View>
   );
 }
@@ -55,7 +53,3 @@ export function DialPhoto({ uri, crop, size }: { uri: string; crop: Crop; size: 
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  hand: { position: 'absolute', borderRadius: 3 },
-});
