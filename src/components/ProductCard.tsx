@@ -1,16 +1,22 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, StyleSheet, Text, View } from 'react-native';
 import { money } from '@/lib/format';
+import { isContactOnly, STORE_PHONE } from '@/lib/shop';
 import { colors, fonts, space } from '@/lib/theme';
 import type { Product } from '@/lib/types';
 import { Button, Card } from './ui';
 
-/** A product from the website. Buying happens on the website; in-store pieces get "Reserve to view". */
+/**
+ * A product from the website. Buying happens on the website; in-store pieces get "Reserve to view";
+ * brands Simmons never sells online (see lib/shop) get "Contact Simmons Fine Jewelry".
+ */
 export function ProductCard({ product, width, reservable }: { product: Product; width: number; reservable: boolean }) {
   const reserve = () => router.push({ pathname: '/reserve', params: { id: String(product.id), name: product.name } });
   const buy = () => WebBrowser.openBrowserAsync(product.permalink);
+  const contact = () => Linking.openURL(STORE_PHONE.tel).catch(() => {});
+  const contactOnly = isContactOnly(product);
   return (
     <Card style={{ width, padding: 0, overflow: 'hidden' }}>
       <View style={[styles.image, { height: width * 0.8 }]}>
@@ -31,7 +37,14 @@ export function ProductCard({ product, width, reservable }: { product: Product; 
           <Button small title="Reserve to view" onPress={reserve} style={{ marginTop: space(3) }} />
         ) : (
           <View style={{ gap: space(2), marginTop: space(3) }}>
-            <Button small title={product.inStock ? 'Buy on website' : 'View on website'} onPress={buy} />
+            {contactOnly ? (
+              <View>
+                <Button small title="Contact Simmons Fine Jewelry" onPress={contact} />
+                <Text style={styles.phone}>Call {STORE_PHONE.display}</Text>
+              </View>
+            ) : (
+              <Button small title={product.inStock ? 'Buy on website' : 'View on website'} onPress={buy} />
+            )}
             {reservable ? (
               <Button small kind="secondary" title="Reserve to view" onPress={reserve} />
             ) : null}
@@ -75,5 +88,6 @@ const styles = StyleSheet.create({
   },
   name: { fontFamily: fonts.serif, fontSize: 16, lineHeight: 20, color: colors.text, height: 40, overflow: 'hidden' },
   price: { fontFamily: fonts.sans, fontSize: 15, color: colors.text, marginTop: 4, fontWeight: '600' },
+  phone: { fontFamily: fonts.sans, fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: 6 },
   was: { textDecorationLine: 'line-through', color: colors.muted, fontWeight: '400' },
 });

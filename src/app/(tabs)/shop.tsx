@@ -15,7 +15,7 @@ export default function Shop() {
         onChange={setList}
         options={[{ value: 'watches', label: 'Watches' }, { value: 'swag', label: 'Collective swag' }]}
       />
-      <Body muted style={{ marginBottom: space(4) }}>Checkout happens securely on the Simmons website.</Body>
+      <Body muted style={{ marginBottom: space(4) }}>Checkout happens securely on the Simmons website. Some brands are sold in store only: contact Simmons for those.</Body>
       {error ? <ErrorNote message={error} onRetry={reload} /> : null}
       {loading && !data ? <Loading /> : null}
       {data && data.length === 0 ? <Empty title="Nothing here yet" /> : null}

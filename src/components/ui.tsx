@@ -181,8 +181,8 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 23, color: colors.text },
   label: { fontFamily: fonts.sans, fontSize: 13, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', color: colors.label, marginBottom: space(1.5) },
   button: { borderWidth: 1.5, borderRadius: 999, paddingVertical: space(3), paddingHorizontal: space(5), alignItems: 'center', justifyContent: 'center', minHeight: 48 },
-  buttonSmall: { paddingVertical: space(1.5), paddingHorizontal: space(3.5), minHeight: 36 },
-  buttonText: { fontFamily: fonts.sans, fontSize: 16, fontWeight: '600' },
+  buttonSmall: { paddingVertical: space(1.5), paddingHorizontal: space(2.5), minHeight: 36 },
+  buttonText: { fontFamily: fonts.sans, fontSize: 16, fontWeight: '600', textAlign: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: 14, padding: space(4), borderWidth: 1, borderColor: colors.line, marginBottom: space(3) },
   input: {
     fontFamily: fonts.sans, fontSize: 16, color: colors.text, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
