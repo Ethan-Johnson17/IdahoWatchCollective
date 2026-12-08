@@ -54,17 +54,26 @@ const inDays = (n: number, h = 18) => {
   return d.toISOString();
 };
 
+// A snapshot of real listings from simmonsfinejewelry.com (names, prices, links as of Dec 2026).
+// Photos aren't bundled yet, so cards show the Simmons placeholder; the live app loads each
+// product's own photos from WooCommerce.
 export const demoProducts: Record<string, Product[]> = {
   'new-arrivals': [
-    p(101, 'Pre-owned Omega Seamaster 300M', 4950, false, ['Watches', 'New Arrivals']),
-    p(102, 'Tudor Pelagos 39', 4975, true, ['Watches', 'New Arrivals']),
-    p(103, 'Longines Spirit Zulu Time 39mm', 3400, false, ['Watches', 'New Arrivals']),
+    real(383813, 'Breitling Endurance Pro 44, X82310A51B1S2', 3700, 'breitling-endurance-pro-44-x82310a51b1s2', 'Endurance Pro', 0),
+    real(383782, 'Breitling Chronomat B01 Chronograph 42, Ice Blue Dial, PB0158101C1A1', 13900, 'breitling-chronomat-b01-chronograph-42-ice-blue-dial-pb0158101c1a1', 'Chronomat', 1),
+    real(383545, 'Oris Artelier Complication, White Dial, Moonphase, 39.5mm', 2950, 'oris-artelier-complication-white-dial-moonphase-39-5mm', 'Artelier', 2),
+    real(383542, 'Norqain Wild ONE Skeleton Titanium 42mm, Mint Green', 7250, 'norqain-wild-one-skeleton-titanium-42mm-mint-green', 'Wild One', 3),
+    real(383541, 'TAG Heuer Carrera Day-Date, Green Dial, 41mm', 4450, 'tag-heuer-carrera-day-date-green-dial-41mm', 'Carrera', 4),
+    real(383522, 'Seiko Prospex 1968 Heritage Diver\u2019s GMT Automatic, Green Dial HBC001', 1700, 'seiko-prospex-1968-heritage-divers-gmt-automatic-green-dial-hbc001', 'Prospex', 5),
   ],
   watches: [
-    p(101, 'Pre-owned Omega Seamaster 300M', 4950, false, ['Watches']),
-    p(102, 'Tudor Pelagos 39', 4975, true, ['Watches']),
-    p(103, 'Longines Spirit Zulu Time 39mm', 3400, false, ['Watches']),
-    p(104, 'Hamilton Khaki Field Auto 38mm', 595, false, ['Watches']),
+    real(382700, 'Grand Seiko Sport Spring Drive GMT \u201cTokyo Lion\u201d SBGE307', 11500, 'grand-seiko-sport-spring-drive-gmt-tokyo-lion-sbge307', 'GS Sport', 0),
+    real(380391, 'Rolex GMT-Master II, Ref. 116713LN (Pre-Owned, Box/Papers)', 18500, 'rolex-gmt-master-ii-ref-116713ln-pre-owned-box-papers', 'Pre-Owned', 1),
+    real(383528, 'TAG Heuer Carrera Chronograph, Silver Panda Dial, 42mm', 6850, 'tag-heuer-carrera-chronograph-silver-panda-dial-42mm', 'Carrera', 2),
+    real(383805, 'Breitling Navitimer B09 Chronograph 41, AB0950211C1X1', 7900, 'breitling-navitimer-b09-chronograph-41-ab0950211c1x1', 'Navitimer', 3),
+    real(380392, 'Rolex Datejust 31, 178273, on Jubilee (Pre-Owned, Box/Papers)', 18750, 'rolex-datejust-31-178273-on-jubilee-pre-owned-box-papers', 'Pre-Owned', 4),
+    real(382490, 'Seiko Prospex Automatic Diver, Black Dial SRPL13', 595, 'seiko-prospex-automatic-diver-black-dial-srpl13', 'Prospex', 5),
+    real(378483, 'Rolex Pre-Owned Submariner Date Black Dial', 17900, 'rolex-pre-owned-submariner-date-black-dial', 'Pre-Owned', 6),
   ],
   swag: [
     p(201, 'Collective Watch Roll — Navy', 85, false, ['Collective Swag']),
@@ -72,6 +81,16 @@ export const demoProducts: Record<string, Product[]> = {
     p(203, 'Microfiber Polishing Cloth (3-pack)', 12, false, ['Collective Swag']),
   ],
 };
+
+function real(id: number, name: string, price: number, slug: string, category: string, order: number): Product {
+  const created = new Date(now);
+  created.setDate(created.getDate() - order);
+  return {
+    id, name, price, regularPrice: price, onSale: false, inStock: true, inStoreOnly: false, image: null, images: [],
+    permalink: `https://www.simmonsfinejewelry.com/product/${slug}/`, shortDescription: '', categories: [category],
+    dateCreated: created.toISOString(),
+  };
+}
 
 function p(id: number, name: string, price: number, inStoreOnly: boolean, categories: string[]): Product {
   return {

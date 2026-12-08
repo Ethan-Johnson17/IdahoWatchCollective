@@ -62,6 +62,8 @@ Set the secrets (Supabase dashboard → Edge Functions → Secrets, or `npx supa
 | `STAFF_NOTIFY_EMAIL` | Store manager's email, for new requests |
 | `WEBHOOK_SECRET` | Any long random string |
 
+As of December 2026 the store has a `watches` category but no `new-arrivals` or `collective-swag` category. Until those exist, Releases shows the newest watches and the Collective swag list is empty. To show swag, create a `collective-swag` category and put the products in it. To mark pieces you only show in person, tag them `in-store-only`: they get an "In store" badge and "Reserve to view" instead of "Buy on website".
+
 Optional, if the website uses different names: `WC_CAT_NEW_ARRIVALS` (default `new-arrivals`), `WC_CAT_WATCHES` (`watches`), `WC_CAT_SWAG` (`collective-swag`), `WC_TAG_IN_STORE` (`in-store-only`), `WP_CAT_EDUCATION` (`education`), `EVENTS_SOURCE` (`tribe` for The Events Calendar plugin, or `posts` for an "Events" post category).
 
 Deploy:

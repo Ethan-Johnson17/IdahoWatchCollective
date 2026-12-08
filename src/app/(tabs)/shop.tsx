@@ -19,7 +19,7 @@ export default function Shop() {
       {error ? <ErrorNote message={error} onRetry={reload} /> : null}
       {loading && !data ? <Loading /> : null}
       {data && data.length === 0 ? <Empty title="Nothing here yet" /> : null}
-      {data && data.length > 0 ? <ProductGrid products={data} /> : null}
+      {data && data.length > 0 ? <ProductGrid products={data} reservable={list !== 'swag'} /> : null}
     </Screen>
   );
 }

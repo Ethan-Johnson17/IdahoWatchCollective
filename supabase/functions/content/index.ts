@@ -89,9 +89,11 @@ async function products(list: string) {
   const slug = LISTS[list];
   if (!slug) throw new Error('Unknown list');
   return cached(`products:${list}`, 5 * 60_000, async () => {
-    const id = await categoryId('products/categories', slug);
+    let id = await categoryId('products/categories', slug);
+    // No "new arrivals" category on the store: show the newest watches instead.
+    if (!id && list === 'new-arrivals') id = await categoryId('products/categories', LISTS.watches);
     if (!id) return [];
-    const rows = await wc('products', { category: id, status: 'publish', per_page: 50, orderby: 'date', order: 'desc' });
+    const rows = await wc('products', { category: id, status: 'publish', per_page: list === 'new-arrivals' ? 24 : 50, orderby: 'date', order: 'desc' });
     return rows.map(toProduct);
   });
 }

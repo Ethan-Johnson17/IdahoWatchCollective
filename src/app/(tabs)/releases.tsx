@@ -12,7 +12,7 @@ export default function Releases() {
       {error ? <ErrorNote message={error} onRetry={reload} /> : null}
       {loading && !data ? <Loading /> : null}
       {data && data.length === 0 ? <Empty title="Nothing new this week" body="New arrivals show up here as soon as they're on the website." /> : null}
-      {data && data.length > 0 ? <ProductGrid products={data} /> : null}
+      {data && data.length > 0 ? <ProductGrid products={data} reservable /> : null}
     </Screen>
   );
 }
