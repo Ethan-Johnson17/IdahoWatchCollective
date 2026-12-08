@@ -1,6 +1,6 @@
 // Sample data for demo mode (no Supabase keys). Changes live in memory only.
 import type {
-  Article, Member, Product, Reservation, Rsvp, ServiceEvent, Watch, WatchDocument, WatchPhoto, WatchRequest, WishlistItem, WpEvent,
+  Member, Product, Reservation, Rsvp, ServiceEvent, Watch, WatchDocument, WatchPhoto, WatchRequest, WishlistItem, WpEvent,
 } from './types';
 
 const me: Member = {
@@ -104,12 +104,3 @@ export const demoEvents: WpEvent[] = [
   { id: 302, title: 'Watch Hours: Bracelet sizing and care', start: inDays(26, 11), end: inDays(26, 14), allDay: false, place: 'Simmons Fine Jewelry', summary: 'Drop in for sizing, cleaning and questions.', image: null, url: 'https://simmonsfinejewelry.com/' },
 ];
 
-export const demoArticles: Article[] = [
-  a(401, 'Automatic, manual or quartz?', 'Movements', 'How each movement works and what living with it is like.'),
-  a(402, 'What a GMT complication is for', 'Complications', 'Tracking a second time zone, and how to read the fourth hand.'),
-  a(403, 'How often should a watch be serviced?', 'Care', 'Service intervals, water resistance checks and signs it is time.'),
-  a(404, 'Buying pre-owned: what "full set" means', 'Buying pre-owned', 'Box, papers, receipts, and why they matter for value.'),
-];
-function a(id: number, title: string, topic: string, excerpt: string): Article {
-  return { id, title, topic, excerpt, image: null, date: now.toISOString(), url: 'https://simmonsfinejewelry.com/' };
-}

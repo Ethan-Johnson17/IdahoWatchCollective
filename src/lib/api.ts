@@ -1,8 +1,11 @@
 // All reads and writes the screens use. In demo mode they act on sample data.
-import { demo, demoArticles, demoEvents, demoProducts } from './demo';
+import { guides } from '@/content/guides';
+import { demo, demoEvents, demoProducts } from './demo';
+import { demoJournal } from './demoJournal';
+import { markdownToBlocks, readMinutes } from './markdown';
 import { isDemo, supabase } from './supabase';
 import type {
-  Article, Crop, DocumentType, Estimate, Member, Product, RequestType, Reservation, ReservationStatus, ReservationWindow,
+  Article, ArticleDetail, Crop, DocumentType, Estimate, Member, Product, RequestType, Reservation, ReservationStatus, ReservationWindow,
   Rsvp, ServiceEvent, ServiceType, Watch, WatchDocument, WatchPhoto, WatchRequest, WishlistItem, WpEvent,
 } from './types';
 
@@ -338,9 +341,50 @@ export async function listEvents(): Promise<WpEvent[]> {
   if (isDemo) return demoEvents;
   return content<WpEvent[]>({ kind: 'events' });
 }
-export async function listArticles(): Promise<Article[]> {
-  if (isDemo) return demoArticles;
+// Learn shows the Simmons Journal's watch articles plus the guides that ship with
+// the app (src/content/guides.ts). A guide steps aside once the Journal has a post
+// with the same slug. If the website can't be reached, the guides still show.
+const guideArticles: ArticleDetail[] = guides.map((g) => {
+  const body = markdownToBlocks(g.body);
+  return {
+    slug: g.slug, title: g.title, excerpt: g.excerpt, topic: g.topic, image: null, date: g.date,
+    url: null, source: 'guide', readMinutes: readMinutes(body), body,
+  };
+});
+const summary = ({ body: _body, ...a }: ArticleDetail): Article => a;
+
+async function journalArticles(): Promise<Article[]> {
+  if (isDemo) return demoJournal.map(summary);
   return content<Article[]>({ kind: 'articles' });
+}
+
+export async function listArticles(): Promise<Article[]> {
+  let journal: Article[] = [];
+  try {
+    journal = await journalArticles();
+  } catch (e) {
+    if (!guideArticles.length) throw e;
+  }
+  const published = new Set(journal.map((a) => a.slug));
+  return [...journal, ...guideArticles.filter((g) => !published.has(g.slug)).map(summary)]
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export async function getArticle(slug: string): Promise<ArticleDetail> {
+  const guide = guideArticles.find((g) => g.slug === slug);
+  if (isDemo) {
+    const found = demoJournal.find((a) => a.slug === slug) ?? guide;
+    if (!found) throw new Error('That article isn’t available.');
+    return found;
+  }
+  try {
+    const found = await content<ArticleDetail | null>({ kind: 'article', slug });
+    if (found) return found;
+  } catch (e) {
+    if (!guide) throw e;
+  }
+  if (!guide) throw new Error('That article isn’t available.');
+  return guide;
 }
 
 // ---------------------------------------------------------------------------

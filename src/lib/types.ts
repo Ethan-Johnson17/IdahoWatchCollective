@@ -141,4 +141,23 @@ export type WpEvent = {
   image: string | null;
   url: string;
 };
-export type Article = { id: number; title: string; excerpt: string; topic: string; image: string | null; date: string; url: string };
+/** A run of text inside a paragraph or list item. */
+export type Inline = { text: string; bold?: boolean; italic?: boolean; href?: string };
+/** One piece of an article body. Journal posts are converted to these on the server. */
+export type Block =
+  | { type: 'heading'; level: 2 | 3; text: string }
+  | { type: 'paragraph'; inlines: Inline[] }
+  | { type: 'list'; ordered: boolean; items: Inline[][] }
+  | { type: 'quote'; inlines: Inline[] }
+  | { type: 'video'; url: string }
+  | { type: 'table'; head: string[]; rows: string[][] };
+
+/**
+ * A Learn article. "journal" articles come from the Simmons Journal on the website;
+ * "guide" articles ship with the app until the same slug is published in the Journal.
+ */
+export type Article = {
+  slug: string; title: string; excerpt: string; topic: string; image: string | null; date: string;
+  url: string | null; source: 'journal' | 'guide'; readMinutes: number;
+};
+export type ArticleDetail = Article & { body: Block[] };

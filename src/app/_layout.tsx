@@ -47,6 +47,7 @@ function Gate() {
         <Stack.Screen name="watch/service" options={{ title: 'Log service', presentation: 'modal' }} />
         <Stack.Screen name="watch/document" options={{ title: 'Add paperwork', presentation: 'modal' }} />
         <Stack.Screen name="drawer/[type]" options={{ title: '' }} />
+        <Stack.Screen name="learn/[slug]" options={{ title: '' }} />
         <Stack.Screen name="request" options={{ title: 'Request', presentation: 'modal' }} />
         <Stack.Screen name="reserve" options={{ title: 'Reserve to view', presentation: 'modal' }} />
         <Stack.Screen name="menu" options={{ title: 'Account' }} />

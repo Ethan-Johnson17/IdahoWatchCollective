@@ -64,7 +64,11 @@ Set the secrets (Supabase dashboard → Edge Functions → Secrets, or `npx supa
 
 As of December 2026 the store has a `watches` category but no `new-arrivals` or `collective-swag` category. Until those exist, Releases shows the newest watches and the Collective swag list is empty. The app only lists products the website is selling right now (in stock, with Add to cart); pieces showing "Call for Availability" are left out. To show swag, create a `collective-swag` category and put the products in it. To mark pieces you only show in person, tag them `in-store-only`: they get an "In store" badge and "Reserve to view" instead of "Buy on website". New Grand Seiko, TAG Heuer and Breitling watches are never sold online: their cards say "Contact Simmons Fine Jewelry" and call the store. Pre-owned pieces of those brands (with "Pre-Owned" in the name) and all other brands, including Rolex, Seiko, Norqain, Bell & Ross, Oris and U-Boat, link to the website to buy. The list is in `src/lib/shop.ts`.
 
-Optional, if the website uses different names: `WC_CAT_NEW_ARRIVALS` (default `new-arrivals`), `WC_CAT_WATCHES` (`watches`), `WC_CAT_SWAG` (`collective-swag`), `WC_TAG_IN_STORE` (`in-store-only`), `WP_CAT_EDUCATION` (`education`), `EVENTS_SOURCE` (`tribe` for The Events Calendar plugin, or `posts` for an "Events" post category).
+**Learn** shows the posts in the Journal's **Watches** category, converted to native text in the app, alongside seven guides written for the Collective that ship with the app (`src/content/guides.ts`). A post's topic is its child category under Watches if it has one (Movements, Complications, Care, Buying pre-owned); otherwise the app picks one from the title. To publish a guide in the Journal, follow `docs/learn-articles/README.md`; once a post with the same slug is live, the app shows the Journal's version instead.
+
+The website's host sometimes answers automated requests with a "One moment, please…" bot check instead of data. If the content function logs `not JSON (bot check?)`, ask the host to allow requests to `/wp-json/` (or the Supabase functions' traffic) through. Until then, Learn still shows the bundled guides.
+
+Optional, if the website uses different names: `WC_CAT_NEW_ARRIVALS` (default `new-arrivals`), `WC_CAT_WATCHES` (`watches`), `WC_CAT_SWAG` (`collective-swag`), `WC_TAG_IN_STORE` (`in-store-only`), `WP_CAT_EDUCATION` (`watches`), `EVENTS_SOURCE` (`tribe` for The Events Calendar plugin, or `posts` for an "Events" post category).
 
 Deploy:
 

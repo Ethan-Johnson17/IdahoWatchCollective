@@ -5,13 +5,14 @@
 //   GET ?kind=product&id=123
 //   GET ?kind=events
 //   GET ?kind=articles
-//   GET ?kind=article&id=123
+//   GET ?kind=article&slug=types-of-watch-movements
 //
 // Secrets: WP_URL, WC_CONSUMER_KEY, WC_CONSUMER_SECRET
 // Optional: WC_CAT_NEW_ARRIVALS (default "new-arrivals"), WC_CAT_WATCHES ("watches"),
 //           WC_CAT_SWAG ("collective-swag"), WC_TAG_IN_STORE ("in-store-only"),
-//           WP_CAT_EDUCATION ("education"), EVENTS_SOURCE ("tribe" | "posts"),
+//           WP_CAT_EDUCATION ("watches", the Journal category Learn reads), EVENTS_SOURCE ("tribe" | "posts"),
 //           WP_CAT_EVENTS ("events", used when EVENTS_SOURCE=posts)
+import { type Block, decodeEntities, htmlToBlocks, readMinutes } from '../_shared/blocks.ts';
 import { caller, cors, json } from '../_shared/http.ts';
 
 const env = (k: string, d = '') => Deno.env.get(k) ?? d;
@@ -47,12 +48,13 @@ async function wp(path: string, params: Record<string, string | number> = {}) {
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
   const res = await fetch(url);
   if (!res.ok) throw new Error(`WordPress ${path}: ${res.status}`);
+  // The host's bot check answers 200 with an HTML "One moment, please..." page.
+  if (!(res.headers.get('content-type') ?? '').includes('json')) throw new Error(`WordPress ${path}: not JSON (bot check?)`);
   return res.json();
 }
 
 const stripHtml = (s = '') =>
-  s.replace(/<[^>]+>/g, '').replace(/&#8217;/g, '’').replace(/&#8220;|&#8221;/g, '"')
-    .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#8211;/g, '–').replace(/\s+/g, ' ').trim();
+  decodeEntities(s.replace(/<[^>]+>/g, '').replace(/\[\/?vc_[^\]]*\]/g, '')).replace(/\s+/g, ' ').trim();
 
 // --- products ----------------------------------------------------------------
 // deno-lint-ignore no-explicit-any
@@ -141,38 +143,72 @@ async function events() {
 }
 
 // --- articles ----------------------------------------------------------------
-// Topics are the child categories of "Education" (e.g. Movements, Complications,
-// Care, Buying pre-owned). Posts filed directly under Education go to "General".
-async function articles() {
-  return cached('articles', 10 * 60_000, async () => {
-    const edu = await categoryId('posts', env('WP_CAT_EDUCATION', 'education'));
-    if (!edu) return [];
+// Learn reads the Simmons Journal's "Watches" category. A post's topic is its child
+// category under Watches if it has one (e.g. Movements, Complications, Care, Buying
+// pre-owned), otherwise it's guessed from the title, otherwise "From the Journal".
+const TOPIC_GUESSES: [RegExp, string][] = [
+  [/movement|caliber|calibre|automatic|quartz|spring drive|chronometer/i, 'Movements'],
+  [/complication|chronograph|\bgmt\b|moon ?phase|perpetual|tourbillon/i, 'Complications'],
+  [/pre-?owned|vintage|box and papers|full set/i, 'Buying pre-owned'],
+  [/band|strap|bracelet|clean|servic|water.?resist|wind|care\b/i, 'Care'],
+];
+const guessTopic = (title: string) => TOPIC_GUESSES.find(([re]) => re.test(title))?.[1] ?? 'From the Journal';
+
+async function journalCategory() {
+  const edu = await categoryId('posts', env('WP_CAT_EDUCATION', 'watches'));
+  if (!edu) return null;
+  return cached('journal:children', 60 * 60_000, async () => {
     const children: { id: number; name: string }[] = await wp('wp/v2/categories', { parent: edu, per_page: 100 });
-    const topicName = new Map(children.map((c) => [c.id, stripHtml(c.name)]));
-    const rows = await wp('wp/v2/posts', {
-      categories: [edu, ...children.map((c) => c.id)].join(','), per_page: 100, _embed: 1,
-      _fields: 'id,date,title,excerpt,categories,link,_links,_embedded',
-    });
-    // deno-lint-ignore no-explicit-any
-    return rows.map((p: any) => ({
-      id: p.id as number,
-      title: stripHtml(p.title.rendered),
-      excerpt: stripHtml(p.excerpt.rendered),
-      topic: (p.categories as number[]).map((c) => topicName.get(c)).find(Boolean) ?? 'General',
-      image: p._embedded?.['wp:featuredmedia']?.[0]?.source_url ?? null,
-      date: p.date as string,
-      url: p.link as string,
-    }));
+    return { edu, topics: new Map(children.map((c) => [c.id, stripHtml(c.name)])) };
   });
 }
 
-async function article(id: number) {
-  return cached(`article:${id}`, 10 * 60_000, async () => {
-    const p = await wp(`wp/v2/posts/${id}`, { _embed: 1 });
-    return {
-      id: p.id, title: stripHtml(p.title.rendered), html: p.content.rendered as string, date: p.date,
-      image: p._embedded?.['wp:featuredmedia']?.[0]?.source_url ?? null, url: p.link,
-    };
+/** The opening paragraph, cut at a word near 180 characters. */
+function excerptOf(body: Block[]) {
+  const first = body.find((b) => b.type === 'paragraph');
+  if (first?.type !== 'paragraph') return '';
+  const text = first.inlines.map((r) => r.text).join('');
+  return text.length <= 180 ? text : text.slice(0, 180).replace(/\s+\S*$/, '') + '…';
+}
+
+// deno-lint-ignore no-explicit-any
+function toArticle(p: any, topics: Map<number, string>, body: Block[]) {
+  const title = stripHtml(p.title.rendered);
+  return {
+    slug: p.slug as string,
+    title,
+    excerpt: excerptOf(body) || stripHtml(p.excerpt.rendered).replace(/\s*\[?(?:…|\.\.\.)\]?\s*$/, '…'),
+    topic: (p.categories as number[]).map((c) => topics.get(c)).find(Boolean) ?? guessTopic(title),
+    image: p._embedded?.['wp:featuredmedia']?.[0]?.source_url ?? null,
+    date: p.date as string,
+    url: p.link as string,
+    source: 'journal' as const,
+    readMinutes: readMinutes(body),
+  };
+}
+
+async function articles() {
+  return cached('articles', 10 * 60_000, async () => {
+    const cat = await journalCategory();
+    if (!cat) return [];
+    const rows = await wp('wp/v2/posts', {
+      categories: [cat.edu, ...cat.topics.keys()].join(','), per_page: 100, _embed: 'wp:featuredmedia',
+      _fields: 'id,slug,date,title,excerpt,content,categories,link,_links,_embedded',
+    });
+    // deno-lint-ignore no-explicit-any
+    return rows.map((p: any) => toArticle(p, cat.topics, htmlToBlocks(p.content.rendered)));
+  });
+}
+
+/** One Journal post by slug, with its body as blocks, or null if there's none. */
+async function article(slug: string) {
+  if (!/^[a-z0-9-]{1,200}$/.test(slug)) return null;
+  return cached(`article:${slug}`, 10 * 60_000, async () => {
+    const rows = await wp('wp/v2/posts', { slug, _embed: 'wp:featuredmedia' });
+    if (!rows.length) return null;
+    const cat = await journalCategory();
+    const body = htmlToBlocks(rows[0].content.rendered);
+    return { ...toArticle(rows[0], cat?.topics ?? new Map(), body), body };
   });
 }
 
@@ -188,7 +224,7 @@ Deno.serve(async (req) => {
       case 'product': return json(toProduct(await wc(`products/${Number(q.get('id'))}`)));
       case 'events': return json(await events());
       case 'articles': return json(await articles());
-      case 'article': return json(await article(Number(q.get('id'))));
+      case 'article': return json(await article(q.get('slug') ?? ''));
       default: return json({ error: 'Unknown kind' }, 400);
     }
   } catch (e) {

@@ -279,7 +279,7 @@ What Ethan needs to provide
 [ ] Pick the app's web address (for example collective.simmonsfinejewelry.com) and add the DNS record
 [ ] Add WooCommerce categories "New Arrivals" and "Collective Swag," plus an "In store only" tag
 [ ] Tell me how events are published on the website today (plugin name, or none yet)
-[ ] Add an "Education" post category with 3–5 starter articles
+[ ] Publish the seven Learn guides in the Journal's Watches category (see docs/learn-articles/README.md). Learn already reads the Watches category.
 [ ] Send brand colors and fonts beyond the logo
 [ ] Choose the 10–20 pilot customers
 [ ] Agree the reply process for valuations, trade-ins and reservations with the store manager
