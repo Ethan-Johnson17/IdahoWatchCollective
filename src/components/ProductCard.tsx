@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { money } from '@/lib/format';
 import { colors, fonts, space } from '@/lib/theme';
@@ -41,14 +42,30 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
   );
 }
 
-/** Column width for a product grid inside a max-760 screen. */
-export function gridWidth(windowWidth: number) {
-  const inner = Math.min(windowWidth, 760) - space(5) * 2;
-  const cols = inner > 520 ? 3 : 2;
-  return { cols, width: Math.floor((inner - space(3) * (cols - 1)) / cols) };
+const GAP = space(3);
+const MIN_CARD = 150;
+
+/**
+ * A centred grid of product cards. It measures its own width (not the window's), so it
+ * stays centred inside narrow frames, split views and anywhere the screen is padded.
+ */
+export function ProductGrid({ products }: { products: Product[] }) {
+  const [width, setWidth] = useState(0);
+  const cols = Math.max(1, Math.min(3, Math.floor((width + GAP) / (MIN_CARD + GAP))));
+  const card = Math.floor((width - GAP * (cols - 1)) / cols);
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ width: '100%' }}>
+      {width > 0 ? (
+        <View style={[styles.grid, { width: card * cols + GAP * (cols - 1) }]}>
+          {products.map((p) => <ProductCard key={p.id} product={p} width={card} />)}
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, alignSelf: 'center' },
   image: { backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
   noImage: { fontFamily: fonts.serif, color: colors.steel, fontSize: 18, letterSpacing: 2 },
   badge: {
