@@ -83,5 +83,5 @@ const styles = StyleSheet.create({
   },
   empty: { borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(199,204,212,0.35)', alignItems: 'center', justifyContent: 'center' },
   plus: { color: colors.steelDark, fontSize: 30, fontFamily: fonts.sans, marginTop: -2 },
-  label: { marginTop: 8, color: colors.text, fontFamily: fonts.serif, fontSize: 14, textAlign: 'center', minHeight: 36 },
+  label: { marginTop: 8, color: colors.text, fontFamily: fonts.serif, fontSize: 14, lineHeight: 18, textAlign: 'center', height: 36, overflow: 'hidden' },
 });

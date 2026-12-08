@@ -1,15 +1,18 @@
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { colors, fonts } from '@/lib/theme';
 
 export default function TabLayout() {
+  // Room for icon + label, plus the home-indicator inset on notched phones.
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.line },
-        tabBarLabelStyle: { fontFamily: fonts.sans, fontSize: 12 },
+        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.line, height: 64 + bottom, paddingTop: 4, paddingBottom: bottom + 4 },
+        tabBarLabelStyle: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 16 },
         headerStyle: { backgroundColor: colors.bg },
         headerTitleStyle: { fontFamily: fonts.serif, color: colors.text, fontSize: 20 },
         headerShadowVisible: false,

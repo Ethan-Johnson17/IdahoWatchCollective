@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover lets the app read the iPhone home-indicator inset (env(safe-area-inset-bottom)). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#1c1c1c" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      /* Full height. dvh tracks the visible area as mobile browser toolbars show and hide,
+         so the tab bar is never hidden behind Safari's bottom toolbar. */
+      html,
+      body {
+        height: 100%;
+        height: 100dvh;
+        background-color: #1c1c1c;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <div id="root"></div>
+  </body>
+</html>

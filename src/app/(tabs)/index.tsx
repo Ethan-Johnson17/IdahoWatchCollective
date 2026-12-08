@@ -47,6 +47,7 @@ export default function Vault() {
   const [reduceMotion, setReduceMotion] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [gridTop, setGridTop] = useState(0);
+  const [innerWidth, setInnerWidth] = useState(0);
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
@@ -59,7 +60,8 @@ export default function Vault() {
 
   // Five winders across on wide screens, three on a phone.
   const columns = width >= 768 ? 5 : 3;
-  const contentWidth = Math.min(width, 1100) - space(5) * 2;
+  // Measured width of the content column (excludes any scrollbar); window width until laid out.
+  const contentWidth = (innerWidth || Math.min(width, 1100)) - space(5) * 2;
   const gap = width >= 768 ? space(5) : space(3);
   const cell = Math.floor((contentWidth - gap * (columns - 1)) / columns);
   const rowHeight = cell + 52 + gap;
@@ -104,7 +106,7 @@ export default function Vault() {
         onScroll={(e) => setScrollY(e.nativeEvent.contentOffset.y)}
         scrollEventThrottle={200}
         contentContainerStyle={{ paddingTop: insets.top + space(4), paddingBottom: space(10) }}>
-        <View style={styles.inner}>
+        <View style={styles.inner} onLayout={(e) => setInnerWidth(e.nativeEvent.layout.width)}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <Text style={styles.kicker}>IDAHO WATCH COLLECTIVE</Text>
@@ -121,7 +123,7 @@ export default function Vault() {
 
           {watches.error ? <ErrorNote message={watches.error} onRetry={watches.reload} /> : null}
 
-          <View style={[styles.grid, { gap }]} onLayout={(e) => setGridTop(e.nativeEvent.layout.y)}>
+          <View style={[styles.grid, { gap, width: cell * columns + gap * (columns - 1) }]} onLayout={(e) => setGridTop(e.nativeEvent.layout.y)}>
             {bySlot.map((w, i) => (
               <WinderCell
                 key={w?.id ?? `empty-${i}`}
@@ -161,5 +163,5 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.serif, fontSize: 32, color: colors.text, marginTop: 4 },
   sub: { fontFamily: fonts.sans, fontSize: 14, color: colors.steel, marginTop: 4 },
   menu: { padding: space(2), marginRight: -space(2) },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'center' },
 });
