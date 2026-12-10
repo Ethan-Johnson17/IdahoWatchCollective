@@ -78,8 +78,8 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
                 style={({ pressed }) => [styles.video, pressed && { opacity: 0.85 }]}>
                 <View style={styles.play}><Text style={styles.playIcon}>▶</Text></View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.videoTitle}>Watch the video</Text>
-                  <Text style={styles.videoHost}>{hostOf(b.url)}</Text>
+                  <Text style={styles.videoTitle}>{b.title ? b.title : 'Watch the video'}</Text>
+                  <Text style={styles.videoHost}>{b.title ? `Watch the video · ${hostOf(b.url)}` : hostOf(b.url)}</Text>
                 </View>
               </Pressable>
             );

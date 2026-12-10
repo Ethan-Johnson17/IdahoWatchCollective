@@ -149,7 +149,7 @@ export type Block =
   | { type: 'paragraph'; inlines: Inline[] }
   | { type: 'list'; ordered: boolean; items: Inline[][] }
   | { type: 'quote'; inlines: Inline[] }
-  | { type: 'video'; url: string }
+  | { type: 'video'; url: string; title?: string }
   | { type: 'table'; head: string[]; rows: string[][] };
 
 /**
