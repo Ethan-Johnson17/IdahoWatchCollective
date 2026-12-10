@@ -14,7 +14,7 @@
 //           WP_CAT_EDUCATION ("watches", the Journal category Learn reads), EVENTS_SOURCE ("tribe" | "posts"),
 //           WP_CAT_EVENTS ("events", used when EVENTS_SOURCE=posts),
 //           YT_PLAYLISTS (comma-separated YouTube playlist IDs for Learn's videos;
-//           defaults to the Simmons channel's "How To" and "Mens Watches" playlists)
+//           defaults to the Simmons channel's playlist made for the Collective)
 import { type Block, decodeEntities, htmlToBlocks, readMinutes } from '../_shared/blocks.ts';
 import { caller, cors, json } from '../_shared/http.ts';
 import { feedUrl, parseFeed, type Video } from '../_shared/youtube.ts';
@@ -217,8 +217,8 @@ async function article(slug: string) {
 }
 
 // --- videos ------------------------------------------------------------------
-// The newest videos across the chosen playlists, from YouTube's public feeds.
-const PLAYLISTS = env('YT_PLAYLISTS', 'PL894mrXiHPaTXtdpp4LM7j2e9Y2a7Sb9C,PL894mrXiHPaQpHremMldkk-RYbNkyHp2t')
+// The videos in the chosen playlists, newest first, from YouTube's public feeds.
+const PLAYLISTS = env('YT_PLAYLISTS', 'PLIkb2A6zh6g0')
   .split(',').map((id) => id.trim()).filter((id) => /^[\w-]{10,64}$/.test(id));
 
 async function videos() {

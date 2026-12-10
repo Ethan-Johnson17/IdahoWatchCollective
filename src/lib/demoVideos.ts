@@ -1,52 +1,16 @@
-// Videos from the Simmons YouTube channel's "How To" and "Mens Watches" playlists,
+// Videos from the Simmons YouTube channel's Collective playlist,
 // as the content function returns them, for demo mode. Taken from the public feeds in December 2026.
 import type { Video } from './types';
 
 export const demoVideos: Video[] = [
  {
-  "id": "DD1KJtbGSGY",
-  "title": "Seiko Speedtimer Wrist Check: Which Dial Wins? ⌚",
-  "summary": "Seiko Speedtimer chronographs, on the wrist. From the bold yellow dial with the blue and red bezel to the classic white panda and sleek black automatics, the Speedtimer line mixes racing-inspired design with everyday wearability. Which one would you pick? Tell us in the comments 👇 See the Seiko Speedtimer collection at Simmons Fine Jewelry in Meridian, Idaho, serving the Treasure Valley.",
-  "published": "2026-10-08T21:02:18+00:00",
-  "thumbnail": "https://i.ytimg.com/vi/DD1KJtbGSGY/hqdefault.jpg",
-  "url": "https://www.youtube.com/watch?v=DD1KJtbGSGY",
-  "short": true
- },
- {
-  "id": "sjVWNbfqh9I",
-  "title": "Unboxing the NORQAIN Freedom GMT 'Holiday' LE",
-  "summary": "Unboxing a rare one 📦 One of our @norqain limited edition opportunities just became available and we couldn't wait to show you. Only 500 Freedom GMT Enjoy Life 'Holiday' Limited Edition watches exist worldwide, and Simmons Fine Jewelry has one of the very last opportunities to own one. Watch the unboxing and see why this one's so special. 🌴\n\nIf you've had your eye on it, don't wait.\n\n1220 Olive Ave, Meridian, ID simmonsfinejewelry.com",
-  "published": "2026-09-18T19:54:31+00:00",
-  "thumbnail": "https://i.ytimg.com/vi/sjVWNbfqh9I/hqdefault.jpg",
-  "url": "https://www.youtube.com/watch?v=sjVWNbfqh9I",
-  "short": true
- },
- {
-  "id": "6a0sh7s60K4",
-  "title": "Chronomat Relaunch!",
-  "summary": "The new Chronomat Automatic 36 in two tone, now with a fully integrated bracelet. The natural mother-of-pearl dial gives it a unique touch, while subtle diamond indexes elevate the design. Iconic, with just the right amount of shine.\n\nAvailable at Simmons Fine Jewelry.",
-  "published": "2026-09-04T18:51:41+00:00",
-  "thumbnail": "https://i.ytimg.com/vi/6a0sh7s60K4/hqdefault.jpg",
-  "url": "https://www.youtube.com/watch?v=6a0sh7s60K4",
-  "short": true
- },
- {
-  "id": "hdB5AzvhUpA",
-  "title": "Which Seiko Would You Pick? 👀⌚",
-  "summary": "Shop the full Seiko collection online now - link in bio! 🔗",
-  "published": "2026-09-04T18:47:21+00:00",
-  "thumbnail": "https://i.ytimg.com/vi/hdB5AzvhUpA/hqdefault.jpg",
-  "url": "https://www.youtube.com/watch?v=hdB5AzvhUpA",
-  "short": true
- },
- {
-  "id": "7SZeGhn3hOA",
-  "title": "3 Grand Seiko Watches You Need To See✨",
-  "summary": "A closer look at three stunning Grand Seiko timepieces that are no longer in production - which dial is your favorite? Drop a comment below! 👇",
-  "published": "2026-08-27T17:39:57+00:00",
-  "thumbnail": "https://i.ytimg.com/vi/7SZeGhn3hOA/hqdefault.jpg",
-  "url": "https://www.youtube.com/watch?v=7SZeGhn3hOA",
-  "short": true
+  "id": "3-sv__V4uxg",
+  "title": "Types of Watch Movements: Automatic, Quartz & Spring Drive",
+  "summary": "Types of watch movements, explained in 90 seconds. Automatic vs quartz vs Grand Seiko Spring Drive: what's beneath the dial, and why it matters.\n\nA ten-thousand-dollar watch and a hundred-dollar watch both tell time. The difference is how they do it. Inside every case sits the movement, the engine of the watch.",
+  "published": "2026-12-10T21:07:22+00:00",
+  "thumbnail": "https://i.ytimg.com/vi/3-sv__V4uxg/hqdefault.jpg",
+  "url": "https://www.youtube.com/watch?v=3-sv__V4uxg",
+  "short": false
  },
  {
   "id": "zuJVZ6Jer9o",
