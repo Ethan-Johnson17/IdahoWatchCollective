@@ -2,10 +2,11 @@
 import { guides } from '@/content/guides';
 import { demo, demoEvents, demoProducts } from './demo';
 import { demoJournal } from './demoJournal';
+import { demoVideos } from './demoVideos';
 import { markdownToBlocks, readMinutes } from './markdown';
 import { isDemo, supabase } from './supabase';
 import type {
-  Article, ArticleDetail, Crop, DocumentType, Estimate, Member, Product, RequestType, Reservation, ReservationStatus, ReservationWindow,
+  Article, ArticleDetail, Crop, Video, DocumentType, Estimate, Member, Product, RequestType, Reservation, ReservationStatus, ReservationWindow,
   Rsvp, ServiceEvent, ServiceType, Watch, WatchDocument, WatchPhoto, WatchRequest, WishlistItem, WpEvent,
 } from './types';
 
@@ -368,6 +369,12 @@ export async function listArticles(): Promise<Article[]> {
   const published = new Set(journal.map((a) => a.slug));
   return [...journal, ...guideArticles.filter((g) => !published.has(g.slug)).map(summary)]
     .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Videos from the Simmons YouTube channel for Learn. */
+export async function listVideos(): Promise<Video[]> {
+  if (isDemo) return demoVideos;
+  return content<Video[]>({ kind: 'videos' });
 }
 
 export async function getArticle(slug: string): Promise<ArticleDetail> {

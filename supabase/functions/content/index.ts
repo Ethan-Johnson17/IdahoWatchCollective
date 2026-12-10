@@ -6,14 +6,18 @@
 //   GET ?kind=events
 //   GET ?kind=articles
 //   GET ?kind=article&slug=types-of-watch-movements
+//   GET ?kind=videos
 //
 // Secrets: WP_URL, WC_CONSUMER_KEY, WC_CONSUMER_SECRET
 // Optional: WC_CAT_NEW_ARRIVALS (default "new-arrivals"), WC_CAT_WATCHES ("watches"),
 //           WC_CAT_SWAG ("collective-swag"), WC_TAG_IN_STORE ("in-store-only"),
 //           WP_CAT_EDUCATION ("watches", the Journal category Learn reads), EVENTS_SOURCE ("tribe" | "posts"),
-//           WP_CAT_EVENTS ("events", used when EVENTS_SOURCE=posts)
+//           WP_CAT_EVENTS ("events", used when EVENTS_SOURCE=posts),
+//           YT_PLAYLISTS (comma-separated YouTube playlist IDs for Learn's videos;
+//           defaults to the Simmons channel's "How To" and "Mens Watches" playlists)
 import { type Block, decodeEntities, htmlToBlocks, readMinutes } from '../_shared/blocks.ts';
 import { caller, cors, json } from '../_shared/http.ts';
+import { feedUrl, parseFeed, type Video } from '../_shared/youtube.ts';
 
 const env = (k: string, d = '') => Deno.env.get(k) ?? d;
 const WP = env('WP_URL').replace(/\/$/, '');
@@ -212,6 +216,28 @@ async function article(slug: string) {
   });
 }
 
+// --- videos ------------------------------------------------------------------
+// The newest videos across the chosen playlists, from YouTube's public feeds.
+const PLAYLISTS = env('YT_PLAYLISTS', 'PL894mrXiHPaTXtdpp4LM7j2e9Y2a7Sb9C,PL894mrXiHPaQpHremMldkk-RYbNkyHp2t')
+  .split(',').map((id) => id.trim()).filter((id) => /^[\w-]{10,64}$/.test(id));
+
+async function videos() {
+  return cached('videos', 30 * 60_000, async () => {
+    const feeds = await Promise.allSettled(PLAYLISTS.map(async (id) => {
+      const res = await fetch(feedUrl(id));
+      if (!res.ok) throw new Error(`YouTube playlist ${id}: ${res.status}`);
+      return parseFeed(await res.text());
+    }));
+    const byId = new Map<string, Video>();
+    for (const f of feeds) {
+      if (f.status === 'rejected') console.error(f.reason);
+      else for (const v of f.value) if (!byId.has(v.id)) byId.set(v.id, v);
+    }
+    if (!byId.size && feeds.some((f) => f.status === 'rejected')) throw new Error('YouTube feeds unavailable');
+    return [...byId.values()].sort((a, b) => b.published.localeCompare(a.published));
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (!WP) return json({ error: 'WP_URL is not configured' }, 500);
@@ -225,6 +251,7 @@ Deno.serve(async (req) => {
       case 'events': return json(await events());
       case 'articles': return json(await articles());
       case 'article': return json(await article(q.get('slug') ?? ''));
+      case 'videos': return json(await videos());
       default: return json({ error: 'Unknown kind' }, 400);
     }
   } catch (e) {

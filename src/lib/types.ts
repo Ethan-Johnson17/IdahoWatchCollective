@@ -161,3 +161,8 @@ export type Article = {
   url: string | null; source: 'journal' | 'guide'; readMinutes: number;
 };
 export type ArticleDetail = Article & { body: Block[] };
+
+/** A video from the Simmons YouTube channel, shown in Learn. */
+export type Video = {
+  id: string; title: string; summary: string; published: string; thumbnail: string; url: string; short: boolean;
+};

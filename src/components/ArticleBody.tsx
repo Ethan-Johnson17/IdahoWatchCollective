@@ -1,10 +1,17 @@
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Fragment } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, space } from '@/lib/theme';
 import type { Block, Inline } from '@/lib/types';
+import { youtubeId, youtubeStart } from '@/lib/youtube';
 
-const open = (url: string) => WebBrowser.openBrowserAsync(url).catch(() => {});
+const open = (url: string) => {
+  // YouTube links (including "Watch at 1:02" timestamps) play in the app's video screen.
+  const id = youtubeId(url);
+  if (id) router.push({ pathname: '/learn/video/[id]', params: { id, t: String(youtubeStart(url)) } });
+  else WebBrowser.openBrowserAsync(url).catch(() => {});
+};
 
 function Runs({ inlines }: { inlines: Inline[] }) {
   return (
