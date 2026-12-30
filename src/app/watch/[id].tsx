@@ -101,7 +101,7 @@ export default function WatchDetail() {
             <Pressable onPress={reveal} accessibilityRole="button"><Text style={styles.reveal}>•••••••  Tap to reveal</Text></Pressable>
           )}
         </Detail>
-        <Detail label="Purchased">{w.purchase_date ? day(w.purchase_date) : '—'}{w.purchased_at_simmons ? ' · Simmons' : ''}</Detail>
+        <Detail label="Purchased">{w.purchase_date ? day(w.purchase_date) : '—'}{w.purchased_at_simmons ? ' · Simmons Fine Jewelry' : ''}</Detail>
         {w.price_paid != null ? <Detail label="Price paid">{money(w.price_paid)}</Detail> : null}
         {w.notes ? <Detail label="Notes">{w.notes}</Detail> : null}
         <Button small kind="quiet" title="Edit details" onPress={() => router.push({ pathname: '/watch/new', params: { id: w.id } })} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />

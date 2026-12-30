@@ -78,7 +78,7 @@ export default function WatchForm() {
       />
       <Field label="Purchase date (optional)" value={f.purchase_date} onChangeText={set('purchase_date')} placeholder="MM/DD/YYYY" inputMode="numeric" />
       <Field label="Price paid (optional)" value={f.price_paid} onChangeText={set('price_paid')} placeholder="$" inputMode="decimal" hint="Private to you and Simmons." />
-      <YesNo label="Bought at Simmons?" value={f.purchased_at_simmons} onChange={(v) => setF((s) => ({ ...s, purchased_at_simmons: v }))} />
+      <YesNo label="Bought at Simmons Fine Jewelry?" value={f.purchased_at_simmons} onChange={(v) => setF((s) => ({ ...s, purchased_at_simmons: v }))} />
       <Field label="Notes" value={f.notes} onChangeText={set('notes')} multiline placeholder="Anything worth remembering" />
       {error ? <ErrorNote message={error} /> : null}
       <Button title={id ? 'Save changes' : 'Next: add a photo'} onPress={save} busy={busy} disabled={!f.brand.trim()} />
